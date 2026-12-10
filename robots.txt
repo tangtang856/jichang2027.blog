@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /search/
 
-Sitemap: https://jichang2027.blog/sitemap-index.xml
+Sitemap: https://jichang2027.blog/sitemap.xml
