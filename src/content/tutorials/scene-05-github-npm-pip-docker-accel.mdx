@@ -1,0 +1,47 @@
+---
+title: "开发者全栈加速教程：GitHub SSH/HTTPS、npm、pip 与 Docker 走代理配置"
+description: "汇总开发者高频工具的代理配置方法，涵盖 Git HTTPS 与 SSH 走 SOCKS5、npm/pnpm、pip 包管理器以及 Docker Daemon 镜像拉取加速。"
+categorySlug: "scenarios"
+categoryLabel: "AI工具、流媒体与跨境实操"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-13
+updatedAt: 2026-12-10
+tags: ["场景实操", "GitHub", "开发者效率"]
+featured: false
+---
+
+开发过程中最耗时的往往不是写代码，而是 `git clone` 卡在半途、`npm install` 超时、`pip` 下载龟速以及 `docker pull` 彻底失败。很多时候代理软件已经打开，但命令行工具默认不读取系统网页代理，需要针对各工具链做独立配置或借助终端环境注入。
+
+## 前置条件与端口确认
+
+在配置前，请确认本地代理客户端已开启，并记下 HTTP 与 SOCKS5 混合监听端口（下文以 Clash 常见的 `127.0.0.1:7890` 为例，若使用其他端口请自行替换）。对于频繁拉取大体积容器镜像的开发者，建议结合[套餐对比](/compare/)与[机场品牌](/brands/)选择带宽充裕且流量宽容度高的稳定线路。
+
+## 分步配置：主流开发工具代理实操
+
+1. **Git（同时覆盖 HTTPS 与 SSH 协议）**
+   - **HTTPS 协议走代理**：在终端使用 Git 全局配置，仅为 `https://github.com` 单独绑定代理地址 `http://127.0.0.1:7890`。相比设置无域名的全局代理，限定域名能防止公司内网 Git 仓库被误转发。
+   - **SSH 协议走 SOCKS5**：打开当前用户目录下的 SSH 配置文件（路径为 `~/.ssh/config`，没有则新建），为 `github.com` 添加专属配置项，将主机名设为 `github.com`、用户名设为 `git`，并在代理命令（`ProxyCommand`）中通过本地 SOCKS5 端口 `127.0.0.1:7890` 转发连接（macOS 与 Linux 可调用自带的 `nc -X 5 -x` 参数，Windows Git Bash 可调用自带的 `connect -S` 参数）。
+
+2. **终端临时变量与 npm / pip / 常用包管理器配置**
+   在日常终端会话中，可以通过环境变量让命令行工具临时走代理，也可以写入包管理器的配置中实现长期生效，具体参数对应如下：
+
+   | 工具场景 | 配置方式说明 | 填写地址与注意事项 |
+   | --- | --- | --- |
+   | 终端临时代理 | 设置当前会话的 HTTP 与 HTTPS 代理环境变量 | 均指向 `http://127.0.0.1:7890`（macOS/Linux 用 `export`，PowerShell 用 `$env:HTTP_PROXY`），关闭窗口即失效 |
+   | npm / pnpm | 通过 `npm config set` 设置 `proxy` 与 `https-proxy` | 均填入 `http://127.0.0.1:7890`；需切回国内源时记得用 `npm config delete` 清除代理项 |
+   | pip 包安装 | 执行安装命令时附加 `--proxy` 参数 | 传入 `http://127.0.0.1:7890`，适合单次安装海外 Python 依赖包 |
+
+3. **Docker Daemon 拉取镜像代理**
+   `docker pull` 由后台守护进程（dockerd）执行，不会读取普通终端的环境变量。在 Linux systemd 环境下，需在 `/etc/systemd/system/docker.service.d/` 目录下新建名为 `http-proxy.conf` 的覆盖配置文件，在 `[Service]` 段落中加入三项 `Environment` 参数：将 `HTTP_PROXY` 和 `HTTPS_PROXY` 设为 `http://127.0.0.1:7890`，同时将 `NO_PROXY` 设为 `localhost,127.0.0.1,.aliyuncs.com,.tsinghua.edu.cn` 以保留本地及国内高校镜像站直连。
+
+   保存后执行 systemd 重载并重启 Docker 服务使配置生效，再通过 `docker info` 核对代理项是否已成功加载。Windows 或 macOS 的 Docker Desktop 可直接在客户端 `Settings -> Resources -> Proxies` 中开启手动代理并填写对应地址。
+
+4. **全链路连通性验证**
+   配置完成后，可在终端依次执行 `ssh -T git@github.com` 与 `curl -I https://registry.npmjs.org`，确认均能快速返回正常响应状态码，再进行大仓库克隆或容器镜像拉取。
+
+## 常见问题与避坑提示
+
+- **配置全局 Git 代理后公司内网 GitLab 无法访问：** 切勿直接设置无域名的全局 `http.proxy`，强烈建议像上文那样限定 `http.https://github.com.proxy`，或将内网域名加入代理客户端的 `DIRECT` 规则中。
+- **Docker 容器内部构建（docker build）无法联网：** `daemon.json` 或 systemd 代理仅对 `docker pull` 生效；若 `Dockerfile` 内的 `apt/pip` 需要走宿主机代理，需在客户端开启“允许局域网连接”，并在构建时传入 `--network=host` 或 `--build-arg HTTP_PROXY=...`。
+- **SSH 22 端口被部分机场屏蔽：** 若公司网络或部分节点拦截了 22 端口，可将 SSH HostName 改为 `ssh.github.com` 并将 Port 设为 `443`。更多开发者进阶技巧可参阅[教程中心](/tutorials/)与[文章中心](/blog/)。

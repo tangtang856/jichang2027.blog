@@ -1,0 +1,19 @@
+---
+import TopicPageView from '../../components/TopicPageView.astro';
+---
+
+<TopicPageView
+  topicSlug="nodes"
+  title="节点推荐：按地区、用途与时段筛选稳定节点 - 2027机场节点指南"
+  h1="节点推荐"
+  description="根据香港、日本、新加坡、美国等地区特征与晚高峰时段表现，整理实用的节点推荐分流策略。"
+  canonicalPath="/nodes/"
+  intro="不同地区的节点在物理延迟、流媒体解锁与 AI 平台政策上各有侧重。按实际用途和时段合理分配节点，比盲目追求节点数量更有效。"
+  highlights={[
+    { title: '香港 / 台湾：低延迟主力', body: '物理距离近，延迟通常最低，适合日常网页浏览、视频拖动与高频即时通讯。' },
+    { title: '日本 / 新加坡：兼顾解锁与 AI', body: '适合日常办公、亚太区流媒体以及需要稳定出口 IP 的 AI 服务访问。' },
+    { title: '美国节点：美区资源与风控容错', body: '美西节点对 ChatGPT、Claude 及美区流媒体支持最广，适合在规则中单独分流。' },
+  ]}
+  brandSlugs={['breezenet', 'invisible', 'flashleap']}
+  relatedTopicHrefs={['/airport-nodes/', '/premium/', '/high-end/']}
+/>

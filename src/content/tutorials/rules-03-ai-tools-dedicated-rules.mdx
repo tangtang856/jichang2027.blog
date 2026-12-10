@@ -1,0 +1,54 @@
+---
+title: "为 ChatGPT、Claude、Gemini 与 Cursor 编写专属分流策略组教程"
+description: "教你为 ChatGPT、Claude、Gemini 及 Cursor 编辑器配置独立 AI 策略组，解决香港节点不可用、频繁跳风控验证与代码补全断连问题。"
+categorySlug: "rules"
+categoryLabel: "分流规则与配置进阶"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-11
+updatedAt: 2026-12-10
+tags: ["分流规则", "AI工具", "ChatGPT"]
+featured: false
+---
+
+很多日常使用香港或新加坡节点翻墙的用户，打开 ChatGPT、Claude 或 Cursor 时经常会遇到“Service not available in your region”提示，甚至账号刚登录就被触发风控锁号。原因在于主流 AI 厂商对服务地区与 IP 纯净度要求极高，而机场默认的自动测速策略往往会选中延迟最低的香港节点。通过建立独立的 AI 专属策略组，把相关域名精准定向到美国、日本或台湾节点，就能彻底隔离日常浏览与 AI 工作流。
+
+## 准备工作
+
+开始配置前，请先确认以下前提条件：
+
+- 订阅列表中至少包含美国、日本或新加坡等非限制地区节点，并确认该线路支持目标 AI 服务。若需筛选对 AI 友好的服务商，可参考[套餐对比](/compare/)与[机场品牌](/brands/)中的地区与落地说明。
+- 了解常用客户端的策略组语法，本文示例基于通用的 Mihomo / Clash 配置格式。
+- 准备排查工具或开启客户端的“连接日志（Connections）”页面，便于后续核对 Cursor 或客户端软件实际请求的域名。
+
+## 配置步骤与策略编写
+
+1. **建立独立的 AI 策略组**
+
+打开配置文件的策略组（`proxy-groups`）配置项，或直接在客户端策略组管理界面新建一个分组，按以下要求设置参数：
+
+- **策略组名称**：命名为 **AI-Tools**，方便后续在规则中统一引用。
+- **策略组类型**：务必选择 **手动选择（select）**，不要使用会频繁跳动 IP 的自动测速（`url-test`）模式，避免同一会话内出口 IP 频繁变化触发 Claude 或 OpenAI 的安全风控。
+- **包含节点列表**：依次将订阅中的“美国-原生节点”、“日本-实验节点”、“新加坡-备用节点”以及主代理组 **Proxy** 纳入该分组的备选列表。配置完成后，在客户端面板点击 **AI-Tools** 并手动锁定一个测试通过的纯净节点即可。
+
+2. **添加四大 AI 平台核心域名规则**
+
+AI 应用除了主站外，往往还会调用独立的认证接口、静态资源 CDN 或 WebSocket 通信域名。若遗漏认证域名，很容易出现“网页能打开但登录转圈或代码补全报错”的情况。请按顺序将下表域名添加到常规 `MATCH` 和宽泛代理规则**之前**，目标策略组均指向 **AI-Tools**：
+
+| 目标平台 | 规则类型 | 需要添加的域名列表 | 覆盖范围说明 |
+| :--- | :--- | :--- | :--- |
+| **OpenAI / ChatGPT** | **DOMAIN-SUFFIX** | `openai.com`、`chatgpt.com`、`oaistatic.com`、`oaiusercontent.com` | 涵盖网页主站、静态资源与对话附件服务 |
+| **OpenAI 鉴权接口** | **DOMAIN** | `auth0.openai.com` | 精确匹配账号登录与令牌验证接口 |
+| **Anthropic / Claude** | **DOMAIN-SUFFIX** | `anthropic.com`、`claude.ai`、`claudeusercontent.com` | 覆盖控制台、对话网页及文件渲染域名 |
+| **Google Gemini** | **DOMAIN-SUFFIX** | `gemini.google.com`、`generativelanguage.googleapis.com`、`aistudio.google.com`、`makersuite.google.com` | 覆盖网页端、AI Studio 及开发者接口 |
+| **Cursor 编辑器** | **DOMAIN-SUFFIX** | `cursor.sh`、`cursor.com`、`cursorapi.com` | 涵盖编辑器更新、底层模型调用与遥测接口 |
+
+3. **利用远程规则集简化维护**
+
+手动维护域名列表容易遗漏官方新增接口，进阶用户可以直接结合 `rule-providers` 引入社区维护的 AI 规则集（例如 MetaCubeX 维护的 `openai`、`anthropic` 等 MRS 规则），在 `rules` 中用 `RULE-SET` 指向 `AI-Tools` 即可实现自动同步。
+
+## 常见问题与避坑提示
+
+- **Cursor 依然提示地区受限或无法补全**：Cursor 客户端不仅连接 `cursor.com`，其内嵌的 Claude 或 GPT 模型调用以及登录鉴权可能会经过第三方中继或亚马逊云节点。建议在客户端连接日志中按进程名筛选 `Cursor.exe`，若发现仍有流量走入其他组，可直接补充 `PROCESS-NAME,Cursor.exe,AI-Tools`（注意桌面端需开启 TUN 或系统代理完整接管）。
+- **Gemini 网页打开正常但账号无权限**：Google 系服务会强绑定当前谷歌账号的所属国家与 IP 归属地，同时部分机场的美国节点虽然 IP 在美国，但被 Google 识别为机房批量代理段。更换日本或冷门住宅落地节点往往比盲目换区更有效。
+- **WebRTC 与系统代理泄漏真实地区**：使用网页版 AI 时，如果系统开启了 IPv6 或浏览器保留了旧 Cookie，建议关闭浏览器定位权限并清理缓存后再测试新策略组。更多工具专项教程可查看[教程中心](/tutorials/)。

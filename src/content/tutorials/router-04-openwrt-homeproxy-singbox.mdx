@@ -1,0 +1,44 @@
+---
+title: "OpenWrt HomeProxy（基于 Sing-box）部署与规则集配置教程"
+description: "学习如何在官方 OpenWrt 上安装基于 Sing-box 内核的 HomeProxy 插件，并完成 SRS 规则集分流与订阅配置。"
+categorySlug: "router"
+categoryLabel: "路由器与软路由教程"
+difficulty: "进阶"
+platform: "路由器/Linux"
+publishedAt: 2026-11-11
+updatedAt: 2026-12-10
+tags: ["软路由", "HomeProxy", "Sing-box"]
+featured: false
+---
+
+**HomeProxy** 是由 ImmortalWrt 团队主导开发的现代 OpenWrt 透明代理插件，底层完全基于高性能、多协议集成的 **Sing-box** 内核。相较于传统插件，HomeProxy 原生契合 OpenWrt 的 `firewall4` 架构，采用二进制 `.srs` 规则集（Rule Set），在内存占用与匹配速度上极具优势。本文将演示 HomeProxy 的部署与规则配置方法。
+
+## 准备工作与环境要求
+
+部署 HomeProxy 前需确保硬件和系统版本符合要求：
+
+- 建议使用 **ImmortalWrt 23.05/24.10+** 或官方 **OpenWrt 23.05+** 固件（必须为 `firewall4` / `nftables` 环境）。
+- 由于 Sing-box 运行规则集需要一定内存，建议路由器内存不低于 256 MB，闪存剩余 20 MB 以上。
+- 准备支持 Sing-box 格式或通用节点格式的机场订阅，可参考[机场品牌](/brands/)确认当前主流协议支持度。
+
+## 安装 HomeProxy 与 Sing-box 内核
+
+1. **通过软件源直接安装**：如果你使用的是 ImmortalWrt，软件源中已经原生收录了 HomeProxy。进入路由器后台「系统 -> 软件包」，先点击「更新列表」，然后在筛选框中依次搜索并安装 **luci-app-homeproxy** 以及中文语言包 **luci-i18n-homeproxy-zh-cn**，系统会自动拉取所需的 Sing-box 内核和防火墙依赖（如通过 SSH 终端安装，也可直接用 `opkg` 更新源后一键安装这两个包）。
+
+2. **官方 OpenWrt 手动部署**：若官方源未包含 `luci-app-homeproxy`，可从第三方可信编译源或 GitHub Releases 下载与你的 OpenWrt 大版本和 CPU 架构完全匹配的 `sing-box`、`luci-app-homeproxy` 与 `kmod-nft-tproxy` 离线包进行安装。
+3. **确认内核版本**：安装后进入「服务 -> HomeProxy」，注意当前 HomeProxy 依赖较新版本的 Sing-box（如 1.10+ / 1.11+），若内核版本过低可能导致 `.srs` 规则集语法报错，需保持插件与 `sing-box` 内核同步更新。
+
+## 节点导入与 SRS 规则集配置
+
+HomeProxy 界面简洁，但核心分流依赖「节点」与「规则集」两个模块的协同。
+
+1. **导入机场订阅**：进入「HomeProxy -> 节点管理 -> 节点订阅」，点击「添加」填入机场提供的订阅链接。注意勾选「更新时自动解析」，然后点击「更新订阅」。目前部分机场已直接提供 Sing-box 订阅，若只提供通用节点链接，HomeProxy 同样支持解析主流的 SS、Trojan、VMess、VLESS 和 Hysteria2 节点。
+2. **启用默认路由模式**：回到「常规设置」，在「路由模式」中选择 **绕过中国大陆**（Bypass Mainland China）。该模式会自动在底层调用国内 IP 与域名规则集，实现国内直连、海外走代理。
+3. **配置自定义规则集（可选进阶）**：如果你需要针对特定流媒体（如 Netflix、OpenAI）指定专属节点，可以进入「路由设置 -> 规则集」，添加远程 `.srs` 二进制规则集 URL（例如指向 `metacubex` 或 `SagerNet` 维护的官方 `geoip-cn.srs`、`geosite-openai.srs`）。随后在「路由规则」中新建规则，关联对应的规则集，并将「出站节点」指向特定的流媒体节点分组。
+4. **配置 DNS 服务器**：在「DNS 设置」中，建议「国内 DNS 服务器」填写 `223.5.5.5` 或阿里 DoH，「国外 DNS 服务器」填写 `1.1.1.1` 或 `https://dns.google/dns-query`，并启用「Fake-IP」或「DNS 缓存」以加快首包响应。
+
+## 常见问题与避坑提示
+
+- **启动失败且日志提示 `rule-set` 下载超时**：HomeProxy 首次启动时会从 GitHub 拉取远程 `.srs` 规则集。如果本地直连 GitHub 较慢，可在规则集 URL 前加上可信的加速代理，或者在「规则集」中勾选「通过默认代理更新」前先用单个直连节点拉通网络。
+- **Sing-box 版本迭代导致的配置不兼容**：Sing-box 在 1.11 及后续版本中对 `dns` 和 `route` 字段（如旧版 `geoip`/`geosite` 弃用，全面切换为 `rule_set`）改动较大，升级 `sing-box` 核心时请同步升级 `luci-app-homeproxy`。
+- **硬件 NAT 与透明代理冲突**：如果路由器开启了硬件加速（如部分联发科 MT798x 平台的 Flow Offloading / HWNAT），可能会导致代理流量绕过规则检查。遇到代理不生效时，请先关闭「网络 -> 防火墙」中的软件/硬件流量分载测试。更多软路由教程见[教程中心](/tutorials/)。

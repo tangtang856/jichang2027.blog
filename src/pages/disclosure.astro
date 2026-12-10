@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const breadcrumbs = [{ label: '首页', href: '/' }, { label: '推广声明' }];
+---
+
+<BaseLayout
+  title="推广声明与收录原则 - 2027机场节点指南"
+  description="说明 2027机场节点指南（jichang2027.blog）的推广链接标注规范、信息核对方式及免责声明。"
+  canonicalPath="/disclosure/"
+  breadcrumbs={breadcrumbs}
+>
+  <article class="glass-panel rounded-2xl p-6 sm:p-8 max-w-3xl">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-4">推广声明与收录原则</h1>
+    <div class="space-y-4 text-sm text-sub leading-relaxed">
+      <p>
+        <strong>1. 推广链接说明：</strong>本站部分指向机场服务商官网的按钮或文字已明确标注为「推广链接」，并按规范设置 <code>rel="sponsored nofollow"</code> 属性。通过此类链接注册或购买套餐，可能会为本站带来一定比例的推介佣金，用于维持域名与站点日常维护，不会额外增加您的购买费用。
+      </p>
+      <p>
+        <strong>2. 信息核对与差异提示：</strong>本站品牌档案与套餐对比表均基于公开页面资料整理。由于服务商可能随时调整套餐价格、流量配额或优惠策略，若存在不同报价我们会注明差异，缺少可靠资料的字段会如实显示「待确认」，请以服务商官网结账页面为准。
+      </p>
+      <p>
+        <strong>3. 合规与免责提示：</strong>本站内容仅供网络技术科普、线路结构说明与公开方案比较参考。请读者严格遵守所在地法律法规，合理合法使用网络工具。
+      </p>
+    </div>
+  </article>
+</BaseLayout>

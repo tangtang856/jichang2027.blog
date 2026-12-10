@@ -1,0 +1,50 @@
+---
+title: "iPhone 长期挂代理省电优化与 ChatGPT / Claude App 专属分流设置"
+description: "解决 iPhone 全天候挂代理导致的发热掉电问题，并手把手配置 ChatGPT、Claude 官方 App 所需的独立纯净地区分流规则。"
+categorySlug: "ios"
+categoryLabel: "iOS / iPadOS 教程"
+difficulty: "进阶"
+platform: "iOS"
+publishedAt: 2026-12-02
+updatedAt: 2026-12-10
+tags: ["iOS", "省电优化", "AI分流"]
+featured: false
+---
+
+很多重度用户习惯全天 24 小时在 iPhone 上保持代理开启，但经常发现手机比平时更容易发热、续航明显缩水；同时在打开 ChatGPT 或 Claude 官方 iOS App 时，频繁遇到“地区不支持”或“请检查网络”的报错，哪怕其他海外网站都能正常访问。其实这两个痛点都可以通过针对性的客户端优化与精细化分流解决。
+
+## 准备工作
+
+- 支持规则分流与策略组的 iOS 客户端（如 Shadowrocket、Stash、Loon、Surge 或 Quantumult X）。
+- 机场节点列表中包含至少 1–2 个对 AI 服务友好且 IP 相对纯净的地区节点（推荐美国原生、新加坡或日本优质节点，**避开香港与澳门节点**，因为主流 AI 厂商普遍未对港澳地区开放访问）。
+
+## 长期挂代理省电优化设置
+
+代理软件在 iOS 中运行于独立的 NetworkExtension 进程，内存上限受系统严格限制（通常为数十 MB）。长期挂机掉电快，往往源于以下高耗电行为：
+
+1. **降低自动测速频率**：如果你使用了 `url-test` 自动选线策略组，避免将 `interval`（测速间隔）设为 60 秒等过短周期，建议调整为 `600` 至 `1800` 秒，或者日常直接固定在一条稳定的主力节点上使用手动模式，减少后台周期性唤醒网络模块。
+2. **关闭非必要的 IPv6 支持**：在移动蜂窝网络或部分不支持完整 IPv6 隧道的机场节点下，系统反复尝试 IPv6 握手再回退到 IPv4 会产生大量无效耗电。可在客户端设置中关闭“IPv6 支持”。
+3. **精简规则数量与关闭全量抓包**：动辄几万条的冗余广告拦截列表和开启状态下的 MITM 脚本解析会持续消耗 CPU 资源。平时排查完问题后，务必关闭“抓包/请求录制”或仅保留高频核心分流规则。
+
+## 配置 ChatGPT / Claude 专属 AI 分流规则
+
+为了避免香港节点误触风控，又不想把所有普通流量都切到高延迟的美国节点，最佳方案是在客户端中单独建立一个名为 `AI` 的手动策略组（仅放入美国、新加坡或日本节点），然后将 AI 核心域名精准导向该策略组：
+
+1. **在客户端规则页添加专属规则**：
+   - **Shadowrocket / Loon / Surge 用户**：进入软件的“规则（Rules）”管理页面，点击右上角 `+` 号，规则类型均选择 **DOMAIN-SUFFIX（域名后缀）**，目标策略选择你刚建好的 **AI** 策略组。
+   - **Stash / Quantumult X 用户**：在覆写（Override）或分流规则列表中，按软件界面指引逐条新增域名后缀匹配条目（圈X 中对应类型为 **host-suffix**），同样全部指向 **AI** 策略组，并确保这些规则排在普通海外规则与兜底规则之前。
+
+2. **建议加入 AI 策略组的完整域名清单**：
+
+| 所属服务 | 规则类型 | 需要填写的域名后缀 | 目标策略 |
+| :--- | :--- | :--- | :--- |
+| **OpenAI / ChatGPT** | DOMAIN-SUFFIX（圈X 为 host-suffix） | `openai.com`、`chatgpt.com` | **AI** |
+| **ChatGPT 静态资源与附件** | DOMAIN-SUFFIX（圈X 为 host-suffix） | `oaistatic.com`、`oaiusercontent.com` | **AI** |
+| **OpenAI 登录鉴权** | DOMAIN-SUFFIX（圈X 为 host-suffix） | `auth0.com` | **AI** |
+| **Anthropic / Claude** | DOMAIN-SUFFIX（圈X 为 host-suffix） | `anthropic.com`、`claude.ai` | **AI** |
+| **Claude 静态与上传资源** | DOMAIN-SUFFIX（圈X 为 host-suffix） | `claudeusercontent.com` | **AI** |
+
+## 常见问题与避坑提示
+
+- **加了规则后打开 ChatGPT App 依然提示不可用**：ChatGPT iOS 客户端首次启动或登录校验时，有时还会请求苹果设备验证或风控域名（如 `api.statsig.com`、`revenuecat.com` 或 `sentry.io`），以及部分依赖库域名。如果确定节点 IP 在浏览器端可以正常打开网页版，建议在客户端“最近请求”日志中观察打开 App 时产生的所有海外请求，将异常或走了直连/香港节点的相关域名一并加入 `AI` 策略组，并在修改后完全杀掉 App 进程再重启。
+- **频繁切换不同地区节点触发账号风控**：Claude 与 OpenAI 对高频跨国 IP 漂移较为敏感。建议在 `AI` 策略组中使用 `select` 手动锁定一个长期稳定的单一节点，尽量不要把 `AI` 组设为自动随机负载均衡（load-balance）。若你当前的线路经常被 AI 平台弹验证码，可参考[套餐对比](/compare/)筛选标注支持原生流媒体与 AI 解锁的专线方案。

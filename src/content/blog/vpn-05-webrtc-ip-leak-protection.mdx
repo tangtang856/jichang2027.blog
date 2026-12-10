@@ -1,0 +1,38 @@
+---
+title: "浏览器 WebRTC 真实 IP 泄漏原理与 Chrome/Firefox/Edge 防护设置"
+description: "解析浏览器 WebRTC 通信机制如何绕过代理暴露本地与公网真实 IP，并提供主流桌面浏览器的禁用与策略限制操作指引。"
+topicSlug: "vpn"
+topicLabel: "VPN"
+publishedAt: 2026-11-05
+updatedAt: 2026-12-10
+tags: ["VPN", "WebRTC", "浏览器隐私"]
+featured: false
+---
+
+即便你在系统中配置了全局加密隧道且彻底解决了 DNS 泄漏，打开某些网页时，对方服务器依然可能准确探测出你的物理宽带公网 IP 甚至局域网内网地址。造成这一隐蔽安全隐患的常见元凶，正是现代浏览器默认启用的 **WebRTC（网页实时通信）** 技术。
+
+## WebRTC 为什么能绕过代理获取真实 IP
+
+WebRTC 最初旨在让浏览器无需安装插件即可实现点对点（P2P）音视频通话和文件传输。为了在复杂的路由器 NAT 环境下让两个终端直接握手连通，浏览器会通过 **STUN / ICE 协议** 向外部探测自身的网络接口信息。
+
+问题在于，部分浏览器的 WebRTC 底层网络栈在发起 STUN 请求或收集本地候选地址（ICE Candidates）时，可能会直接调用操作系统底层的 UDP 套接字，而未经过浏览器标准的 HTTP/SOCKS5 代理设置。网页上的 JavaScript 脚本只需短短几行代码发起一次隐藏的 `RTCPeerConnection` 请求，就能读取返回结果中的真实公网出口 IP 与内网网段信息。
+
+## 主流浏览器 WebRTC 防护策略对比
+
+并非所有场景都需要一刀切关闭 WebRTC（例如在线会议、云游戏仍依赖它），因此主流浏览器和扩展采取了不同粒度的限制方式：
+
+| 浏览器平台 | 推荐防护手段 | 对在线音视频通话的影响 |
+| --- | --- | --- |
+| Firefox | 在 `about:config` 中将 `media.peerconnection.enabled` 设为 `false` | 彻底禁用网页原生音视频通话 |
+| Chrome / Edge | 安装策略控制扩展（如 WebRTC Control）或配置系统组策略 | 可切换为「仅允许走默认路由/代理」模式 |
+| 浏览器内置策略 | 启用 `disable_non_proxied_udp`（仅限代理转发 UDP 通信） | 若代理支持 UDP，可兼顾隐私与通话功能 |
+
+## 实操设置与验证方法
+
+如果你注重隐私且日常较少在网页端直接使用点对点视频会议，可以按以下步骤加固浏览器：
+
+1. **Firefox 用户直接修改底层开关**：地址栏输入 `about:config` 并确认风险提示，搜索 `media.peerconnection.enabled`，双击将其值切换为 `false`。若仅想隐藏局域网地址而保留部分功能，可将 `media.peerconnection.ice.default_address_only` 设为 `true`。
+2. **Chrome 与 Edge 用户利用策略或扩展**：Chromium 内核移除了直接关闭的图形化开关，推荐通过可靠扩展限制「Non-proxied UDP」行为，或在企业组策略中配置 `WebRtcIPHandlingPolicy` 为 `disable_non_proxied_udp`。
+3. **全局 TUN 网卡兜底**：在代理工具中开启全局虚拟网卡（TUN 模式）接管所有 UDP 流量，配合支持 UDP 转发的节点，也能把 STUN 探测流量强行纳入加密隧道。
+
+完成设置后，可访问 `browserleaks.com/webrtc` 刷新页面检查。当「Public IP Address」与「Local IP Address」栏目不再暴露你的真实宽带信息时，防护即告生效。更多客户端安全配合方案，欢迎浏览[教程中心](/tutorials/)或[文章中心](/blog/)的其他安全指南。

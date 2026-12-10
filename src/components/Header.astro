@@ -1,0 +1,185 @@
+---
+import { MAIN_NAV, SITE } from '../config/site';
+
+const currentPath = Astro.url.pathname;
+function isCurrent(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-40 glass-strong border-b">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2.5 font-bold text-base sm:text-lg text-main hover:no-underline shrink-0">
+      <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center shadow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
+          <path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+        </svg>
+      </span>
+      <span>{SITE.name}</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-1" aria-label="主导航">
+      {MAIN_NAV.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isCurrent(item.href) ? 'page' : undefined}
+          class:list={[
+            'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+            isCurrent(item.href)
+              ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 font-semibold'
+              : 'text-sub hover:bg-sky-500/10 hover:text-sky-600 dark:hover:text-sky-300',
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="contact-open-btn"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="contact-modal-backdrop"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-sky-500 to-blue-700 border border-sky-300/50 shadow hover:brightness-110 transition cursor-pointer whitespace-nowrap"
+      >
+        ✉ 联络我们
+      </button>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="切换深浅色主题"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-sky-400/40 bg-sky-500/10 text-main hover:bg-sky-500/20 transition cursor-pointer"
+      >
+        <span class="dark:hidden">🌙 深色</span>
+        <span class="hidden dark:inline">☀️ 浅色</span>
+      </button>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        class="md:hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-sky-400/40 bg-sky-500/10 text-main cursor-pointer"
+      >
+        菜单
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav-panel" class="hidden md:hidden border-t border-sky-300/30 px-4 py-3" aria-label="移动端导航">
+    <ul class="grid gap-1.5">
+      {MAIN_NAV.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+            class:list={[
+              'block px-3 py-2 rounded-lg text-sm font-medium',
+              isCurrent(item.href)
+                ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 font-semibold'
+                : 'text-sub hover:bg-sky-500/10',
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script is:inline>
+  (function () {
+    var themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('jichang2027-theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    }
+    var menuBtn = document.getElementById('mobile-menu-btn');
+    var panel = document.getElementById('mobile-nav-panel');
+    if (menuBtn && panel) {
+      menuBtn.addEventListener('click', function () {
+        var expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+        menuBtn.setAttribute('aria-expanded', String(!expanded));
+        panel.classList.toggle('hidden', expanded);
+      });
+    }
+    var contactBtn = document.getElementById('contact-open-btn');
+    var contactBackdrop = document.getElementById('contact-modal-backdrop');
+    var contactClose = document.getElementById('contact-close-btn');
+    if (contactBtn && contactBackdrop) {
+      function closeContact() {
+        contactBackdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      contactBtn.addEventListener('click', function () {
+        contactBackdrop.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+      if (contactClose) contactClose.addEventListener('click', closeContact);
+      contactBackdrop.addEventListener('click', function (e) {
+        if (e.target === contactBackdrop) closeContact();
+        var copyBtn = e.target.closest('button[data-copy]');
+        if (copyBtn) {
+          var val = copyBtn.getAttribute('data-copy') || '';
+          var orig = copyBtn.textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(function () {
+              copyBtn.textContent = '已复制 ✓';
+              setTimeout(function () { copyBtn.textContent = orig; }, 1800);
+            }).catch(function () {});
+          }
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !contactBackdrop.classList.contains('hidden')) closeContact();
+      });
+    }
+  })();
+</script>
+
+<div id="contact-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+  <div class="w-full max-w-lg rounded-2xl p-6 glass-strong border border-sky-300/40 shadow-2xl space-y-4">
+    <div class="flex items-start justify-between gap-3 pb-3 border-b border-sky-300/30">
+      <div>
+        <h2 id="contact-modal-title" class="text-lg font-extrabold text-main">联络我们 · 官方商务与支持通道</h2>
+        <p class="text-xs text-sub mt-1">欢迎就机场品牌收录评测、套餐信息勘误、商务合作或客户端配置咨询与我们联系，常规消息将在 24 小时内回复。</p>
+      </div>
+      <button id="contact-close-btn" type="button" aria-label="关闭联络窗口" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-300/40 text-main cursor-pointer">✕</button>
+    </div>
+    <div class="grid gap-3">
+      <div class="p-4 rounded-xl bg-white/35 dark:bg-slate-900/50 border border-sky-300/30 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-bold text-main">Gmail 官方电子邮箱</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">正式信函 / 商务合作</span>
+        </div>
+        <div class="font-mono text-sm font-bold text-sky-600 dark:text-sky-300">xintangtang888@gmail.com</div>
+        <p class="text-xs text-sub">适用于品牌评测收录申请、套餐与测速信息勘误、商务合作洽谈及长文反馈。</p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="mailto:xintangtang888@gmail.com?subject=%E3%80%902027%E6%9C%BA%E5%9C%BA%E8%8A%82%E7%82%B9%E6%8C%87%E5%8D%97%E3%80%91%E5%95%86%E5%8A%A1%E5%90%88%E4%BD%9C%2F%E5%92%A8%E8%AF%A2" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-red-500 to-red-700 hover:brightness-110">✉ 发送 Gmail 邮件</a>
+          <button type="button" data-copy="xintangtang888@gmail.com" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-sky-300/40 text-main cursor-pointer">复制邮箱</button>
+        </div>
+      </div>
+      <div class="p-4 rounded-xl bg-white/35 dark:bg-slate-900/50 border border-sky-300/30 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-bold text-main">Telegram 即时联络（Tlg）</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">实时响应 / 快速对接</span>
+        </div>
+        <div class="font-mono text-sm font-bold text-sky-600 dark:text-sky-300">@xintangtang</div>
+        <p class="text-xs text-sub">适用于快速商务对接、机场节点与优惠信息同步、技术交流及问题反馈。</p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="https://t.me/xintangtang" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-sky-400 to-sky-600 hover:brightness-110">✈ 打开 Telegram (@xintangtang)</a>
+          <button type="button" data-copy="@xintangtang" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-sky-300/40 text-main cursor-pointer">复制账号</button>
+        </div>
+      </div>
+    </div>
+    <p class="text-[11px] text-muted bg-sky-500/10 rounded-lg p-2.5">安全提示：以上为本站唯一官方联络邮箱与 Telegram 账号，谨防仿冒。来信或留言时请注明相关品牌名称或页面链接，便于我们高效核实与回复。</p>
+  </div>
+</div>

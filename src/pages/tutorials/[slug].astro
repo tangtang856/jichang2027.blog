@@ -1,0 +1,94 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { SITE } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const tutorials = (await getCollection('tutorials', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.updatedAt.getTime() - a.data.updatedAt.getTime(),
+  );
+  return tutorials.map((tutorial, idx) => ({
+    params: { slug: tutorial.id },
+    props: {
+      tutorial,
+      prevTutorial: tutorials[(idx - 1 + tutorials.length) % tutorials.length],
+      nextTutorial: tutorials[(idx + 1) % tutorials.length],
+    },
+  }));
+}
+
+interface Props {
+  tutorial: CollectionEntry<'tutorials'>;
+  prevTutorial: CollectionEntry<'tutorials'>;
+  nextTutorial: CollectionEntry<'tutorials'>;
+}
+
+const { tutorial, prevTutorial, nextTutorial } = Astro.props;
+const { Content } = await render(tutorial);
+const canonicalPath = `/tutorials/${tutorial.id}/`;
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '教程中心', href: '/tutorials/' },
+  { label: tutorial.data.title },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: tutorial.data.title,
+  description: tutorial.data.description,
+  inLanguage: SITE.language,
+  datePublished: tutorial.data.publishedAt.toISOString(),
+  dateModified: tutorial.data.updatedAt.toISOString(),
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+---
+
+<BaseLayout
+  title={`${tutorial.data.title} - ${SITE.name}`}
+  description={tutorial.data.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={tutorial.data.publishedAt}
+  modifiedTime={tutorial.data.updatedAt}
+  breadcrumbs={breadcrumbs}
+  structuredData={schema}
+>
+  <article class="glass-panel rounded-2xl p-6 sm:p-8 max-w-4xl mx-auto">
+    <header class="pb-5 mb-6 border-b border-sky-300/30">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <a href="/tutorials/" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+          分类：{tutorial.data.categoryLabel}
+        </a>
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/40 dark:bg-slate-800/60 text-sub">
+          难度：{tutorial.data.difficulty}
+        </span>
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/40 dark:bg-slate-800/60 text-sub">
+          平台：{tutorial.data.platform}
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-3">{tutorial.data.title}</h1>
+      <p class="text-sm sm:text-base text-sub mb-3">{tutorial.data.description}</p>
+      <div class="flex flex-wrap gap-4 text-xs text-muted">
+        <span>发布：{tutorial.data.publishedAt.toLocaleDateString('zh-CN')}</span>
+        <span>更新：{tutorial.data.updatedAt.toLocaleDateString('zh-CN')}</span>
+      </div>
+    </header>
+
+    <div class="space-y-4 text-sm sm:text-base text-sub leading-relaxed [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-main [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-main [&_h3]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-sky-600 dark:[&_a]:text-sky-300 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:p-2.5 [&_th]:bg-sky-500/10 [&_th]:text-left [&_td]:p-2.5 [&_td]:border-t [&_td]:border-sky-300/20 [&_pre]:p-4 [&_pre]:rounded-xl [&_pre]:overflow-x-auto [&_pre]:bg-slate-900/90 [&_pre]:text-slate-100 [&_code]:text-xs [&_blockquote]:border-l-4 [&_blockquote]:border-sky-400 [&_blockquote]:pl-4 [&_blockquote]:italic">
+      <Content />
+    </div>
+
+    <nav class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 pt-6 border-t border-sky-300/30" aria-label="上下篇导航">
+      <a href={`/tutorials/${prevTutorial.id}/`} class="p-3.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 transition">
+        <span class="block text-[11px] text-muted">← 上一篇教程</span>
+        <span class="text-sm font-semibold text-main">{prevTutorial.data.title}</span>
+      </a>
+      <a href={`/tutorials/${nextTutorial.id}/`} class="p-3.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 transition sm:text-right">
+        <span class="block text-[11px] text-muted">下一篇教程 →</span>
+        <span class="text-sm font-semibold text-main">{nextTutorial.data.title}</span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>

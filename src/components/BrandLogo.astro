@@ -1,0 +1,32 @@
+---
+interface Props {
+  name: string;
+  initial: string;
+  logoUrl?: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { name, initial, logoUrl, size = 'md' } = Astro.props;
+const sizeClass =
+  size === 'sm'
+    ? 'w-8 h-8 text-sm rounded-lg'
+    : size === 'lg'
+      ? 'w-14 h-14 text-2xl rounded-2xl'
+      : 'w-10 h-10 text-base rounded-xl';
+---
+
+{logoUrl ? (
+  <img
+    src={logoUrl}
+    alt={`${name} Logo`}
+    class={`${sizeClass} object-cover border border-sky-300/50 shrink-0`}
+    loading="lazy"
+  />
+) : (
+  <span
+    class={`${sizeClass} inline-flex items-center justify-center font-extrabold text-white bg-gradient-to-br from-sky-500 to-blue-700 shadow-sm border border-sky-200/50 shrink-0`}
+    aria-hidden="true"
+  >
+    {initial}
+  </span>
+)}

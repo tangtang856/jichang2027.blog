@@ -1,0 +1,48 @@
+---
+title: "Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程"
+description: "解决 Windows 代理客户端开机弹出 UAC 权限框、微软商店/Xbox 等 UWP 应用无法联网以及入站连接被防火墙拦截的问题。"
+categorySlug: "windows"
+categoryLabel: "Windows 客户端教程"
+difficulty: "进阶"
+platform: "Windows"
+publishedAt: 2026-11-19
+updatedAt: 2026-12-10
+tags: ["Windows", "UWP 回环", "开机自启"]
+featured: false
+---
+
+很多 Windows 用户配置好代理后，经常会在日常使用中遇到几个“系统级绊脚石”：每次开机都需要手动点一次 UAC 提权确认才能启动 TUN 模式；浏览器畅通无阻，但微软商店（Microsoft Store）、OneNote 或 Xbox 等 **UWP 应用**却提示无网络；或者开启端口共享后外部始终连不上。本文汇总了这三类 Windows 系统级权限与网络隔离问题的标准解法。
+
+## 准备工作与前置条件
+
+操作前请确认以下准备：
+
+1. **管理员权限账户**：配置任务计划、执行 `CheckNetIsolation` 与修改系统防火墙规则均需要 Windows 管理员权限。
+2. **定位客户端路径**：明确你所使用代理软件的完整安装路径（例如 `C:\Program Files\Clash Verge\clash-verge.exe`）及内核名称，建议避免将工具存放在桌面或临时目录。
+
+## 三项系统级优化操作步骤
+
+### 1. 实现开机免弹窗静默自启
+
+如果你使用的客户端支持 **Service Mode（服务模式）**（如 Clash Verge Rev、Mihomo Party），只需安装系统服务后开启软件内置的“开机自启”，即可在普通权限下免 UAC 静默拉起 TUN。若使用的客户端必须以管理员权限启动（如开启了内置 TUN 的 v2rayN），则推荐利用 **Windows 任务计划程序** 替代软件自带自启：
+
+1. 按 `Win + S` 搜索并打开 **任务计划程序**，点击右侧 **创建任务**。
+2. 在“常规”页签填写名称，并勾选 **使用最高权限运行**；切换至“触发器”新建为 **登录时**。
+3. 在“操作”页签选择启动程序，填入客户端 `.exe` 绝对路径；在“条件”页签务必取消勾选 **只有在计算机使用交流电源时才启动此任务**（笔记本用户关键避坑点）。完成后关闭客户端自身的自启开关即可。
+
+### 2. 解除 UWP 应用网络回环限制
+
+Windows 出于沙盒安全机制，默认禁止 UWP（现代商店）应用访问 `127.0.0.1` 本地回环代理地址。解除方式有两种：
+
+1. **使用客户端内置工具**：Clash Verge Rev、v2rayN 等主流工具的设置或主页菜单中均提供 **UWP 应用回环限制解除（EnableLoopback）** 按钮，打开后点击 `Exempt All` 并点击 `Save Changes` 保存即可。
+2. **命令行单独豁免微软商店**：若客户端未带图形工具，可以管理员身份打开 CMD 或 PowerShell，先输入 `CheckNetIsolation LoopbackExempt -s` 查看当前已获得回环豁免的 UWP 应用列表；如需单独放行 Microsoft Store 商店核心组件，则执行 `CheckNetIsolation LoopbackExempt -a -n="Microsoft.WindowsStore_8wekyb3d8bbwe"`，看到 `OK.` 提示即表示放行成功。
+
+### 3. 配置 Windows 防火墙正确放行
+
+首次运行代理内核时，Windows Defender 防火墙通常会弹出安全警报，请务必勾选 **专用网络** 允许访问。若当时误点取消导致局部断网，可前往 **Windows 安全中心 > 防火墙和网络保护 > 允许应用通过防火墙**，找到对应的客户端主程序与内核进程（如 `clash-verge.exe`、`verge-mihomo.exe`、`xray.exe`、`sing-box.exe`），手动勾选允许其在专用网络通信。
+
+## 常见问题与避坑提示
+
+- **解除 UWP 回环后微软商店依然下载极慢**：解除回环仅让 UWP 应用能够连接本地代理端口，若你的代理分流规则中把 `microsoft.com` 或商店 CDN 域名设为 `DIRECT`（直连），下载仍会走本地宽带；可根据实际需求在规则或覆写中调整对应域名策略。
+- **防火墙切勿盲目勾选“公用网络”放行**：在咖啡厅、机场等公共 Wi-Fi 环境下，若代理程序开启了局域网共享且防火墙对公用网络完全放行，同网段陌生设备可能扫描并蹭用你的代理流量。
+- **使用 TUN 模式代替系统代理**：对于大部分 UWP 应用无法联网的问题，其实直接按照[教程中心](/tutorials/)启用客户端的 TUN 虚拟网卡模式，往往可以跳过系统回环限制直接完成接管。

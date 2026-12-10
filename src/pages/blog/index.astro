@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import { CORE_TOPICS } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.updatedAt.getTime() - a.data.updatedAt.getTime(),
+);
+
+const breadcrumbs = [{ label: '首页', href: '/' }, { label: '文章中心' }];
+---
+
+<BaseLayout
+  title="文章中心：170篇机场选购、线路科普与节点指南 - 2027机场节点指南"
+  description="浏览 2027机场节点指南文章中心，按专题阅读机场选购清单、IEPL/IPLC 线路科普、节点分流与 VPN 隐私边界等 170 篇专业文章。"
+  canonicalPath="/blog/"
+  breadcrumbs={breadcrumbs}
+>
+  <header class="glass-panel rounded-2xl p-6 sm:p-8 mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-2">文章中心</h1>
+    <p class="text-sm sm:text-base text-sub mb-4">
+      共收录 {posts.length} 篇专题指南与深度科普文章，支持按专题筛选与关键词快速检索；实操配置请前往 <a href="/tutorials/" class="underline font-semibold">教程中心</a>。
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <select id="blog-topic" class="px-3 py-2 rounded-xl glass-strong text-sm text-main">
+        <option value="ALL">全部专题（{posts.length}）</option>
+        {CORE_TOPICS.map((t) => (
+          <option value={t.slug}>{t.keyword}</option>
+        ))}
+      </select>
+      <input id="blog-q" type="search" placeholder="筛选文章标题、标签或关键词..." class="px-3 py-2 rounded-xl glass-strong text-sm text-main" />
+    </div>
+    <p id="blog-count" class="text-xs text-muted mt-3">共显示 {posts.length} 篇文章</p>
+  </header>
+
+  <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {posts.map((post) => (
+      <article
+        class="glass-panel rounded-2xl p-5 flex flex-col gap-2.5 hover:border-sky-400 transition"
+        data-topic={post.data.topicSlug}
+        data-search={`${post.data.title} ${post.data.description} ${post.data.topicLabel} ${post.data.tags.join(' ')}`.toLowerCase()}
+      >
+        <div class="flex items-center justify-between text-xs text-muted">
+          <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold">
+            {post.data.topicLabel}
+          </span>
+          <time datetime={post.data.updatedAt.toISOString()}>
+            {post.data.updatedAt.toLocaleDateString('zh-CN')}
+          </time>
+        </div>
+        <h2 class="font-bold text-base text-main">
+          <a href={`/blog/${post.id}/`} class="hover:text-sky-600 dark:hover:text-sky-300">{post.data.title}</a>
+        </h2>
+        <p class="text-xs text-sub flex-1">{post.data.description}</p>
+        <a href={`/blog/${post.id}/`} class="text-xs font-semibold text-sky-600 dark:text-sky-300 pt-1">阅读全文 →</a>
+      </article>
+    ))}
+  </div>
+
+  <script is:inline>
+    (function () {
+      var topic = document.getElementById('blog-topic');
+      var q = document.getElementById('blog-q');
+      var grid = document.getElementById('blog-grid');
+      var count = document.getElementById('blog-count');
+      if (!topic || !q || !grid || !count) return;
+      function filter() {
+        var tv = topic.value, qv = q.value.trim().toLowerCase(), n = 0;
+        grid.querySelectorAll('article').forEach(function (el) {
+          var ok = (tv === 'ALL' || el.dataset.topic === tv) &&
+                   (!qv || (el.dataset.search || '').indexOf(qv) !== -1);
+          el.style.display = ok ? '' : 'none';
+          if (ok) n++;
+        });
+        count.textContent = '当前显示 ' + n + ' 篇文章';
+      }
+      topic.addEventListener('change', filter);
+      q.addEventListener('input', filter);
+    })();
+  </script>
+</BaseLayout>

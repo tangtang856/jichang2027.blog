@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>国产安卓手机（小米/华为/OPPO/vivo）代理后台防杀与电池白名单教程 - 2027机场节点指南</title>
+  <meta name="description" content="解决小米澎湃OS、华为鸿蒙、OPPO ColorOS 与 vivo OriginOS 锁屏后代理软件断流、掉线问题，详解电池白名单与自启动锁后台设置。">
+  <meta name="keywords" content="Android 安卓教程,Android,Android,后台保活,国产系统,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/android-07-android-background-keepalive/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="国产安卓手机（小米/华为/OPPO/vivo）代理后台防杀与电池白名单教程 - 2027机场节点指南">
+  <meta property="og:description" content="解决小米澎湃OS、华为鸿蒙、OPPO ColorOS 与 vivo OriginOS 锁屏后代理软件断流、掉线问题，详解电池白名单与自启动锁后台设置。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/android-07-android-background-keepalive/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=android">Android 安卓教程</a></li><li><span aria-current="page">国产安卓手机（小米/华为/OPPO/vivo）代理后台防杀与电池白名单教程</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=android" style="font-weight:700;">Android 安卓教程</a>（第 37 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../android-06-android-per-app-proxy/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../android-08-android-private-dns-setup/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=android">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=android" class="pill" style="margin:0;">分类：Android 安卓教程</a>
+            <span class="tag-chip">难度：入门</span>
+            <span class="tag-chip">平台：Android</span>
+          </div>
+          <h1>国产安卓手机（小米/华为/OPPO/vivo）代理后台防杀与电池白名单教程</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">解决小米澎湃OS、华为鸿蒙、OPPO ColorOS 与 vivo OriginOS 锁屏后代理软件断流、掉线问题，详解电池白名单与自启动锁后台设置。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-07 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>许多使用国产安卓手机的朋友都遇到过类似困扰：刚打开代理客户端时网页秒开，但手机锁屏放在兜里十几分钟后再点亮屏幕，却发现网络完全卡死，必须切回客户端重新开关一次才恢复。这并非节点或 <a href="../../brands/index.html">机场品牌</a> 线路不稳定，而是国产定制 UI 为追求待机续航采取了激进的“墓碑机制”与后台断网策略，强行冻结或清理了代理进程。</p>
+<h2>为什么代理软件容易被杀后台</h2>
+<p>Android 代理客户端依赖系统 <code>VpnService</code> 常驻后台维持虚拟网卡与 TCP/UDP 转发状态。当系统检测到屏幕熄灭进入 Doze 深度休眠，或内存吃紧时，定制 ROM 会优先限制非白名单应用的网络唤醒与后台 CPU 调度，导致心跳包超时并触发断流。</p>
+<h2>四大国产系统保活设置步骤</h2>
+<p>请根据您的手机品牌，依次为正在使用的代理客户端（如 FlClash、CMFA、v2rayNG 或 NekoBox）完成以下全部权限配置：</p>
+<ol><li><strong>小米 / 红米（MIUI / HyperOS 澎湃 OS）</strong>：</li></ol>
+<ul><li>打开 <strong>设置 -&gt; 应用设置 -&gt; 应用管理</strong>，找到代理应用。</li><li>点击 <strong>省电策略</strong>，选择 <strong>无限制</strong>；开启 <strong>自启动</strong> 权限。</li><li>在 <strong>其他权限</strong> 中允许“后台弹出界面”与“常驻通知”；最后上滑进入多任务卡片界面，长按该应用卡片点击 <strong>锁头图标</strong> 锁定。</li></ul>
+<ol><li><strong>华为 / 荣耀（HarmonyOS / MagicOS）</strong>：</li></ol>
+<ul><li>打开 <strong>设置 -&gt; 应用和服务 -&gt; 应用启动管理</strong>。</li><li>找到代理应用，关闭右侧默认的 <strong>自动管理</strong> 开关，在弹出的手动管理窗口中同时开启 <strong>允许自启动、允许关联启动、允许后台活动</strong> 三项。</li><li>进入 <strong>设置 -&gt; 电池 -&gt; 更多电池设置</strong>，打开 <strong>休眠时始终保持网络连接</strong>；并在多任务页面下拉应用卡片加锁。</li></ul>
+<ol><li><strong>OPPO / 一加 / 真我（ColorOS）</strong>：</li></ol>
+<ul><li>长按桌面代理应用图标 -&gt; <strong>应用详情 -&gt; 耗电管理</strong>，开启 <strong>允许完全后台行为</strong>（部分版本显示为“允许后台高耗电”）。</li><li>打开 <strong>应用详情 -&gt; 权限管理</strong>，开启 <strong>自启动</strong>；在最近任务视图点击右上角三点，选择 <strong>锁定</strong>。</li></ul>
+<ol><li><strong>vivo / iQOO（OriginOS）</strong>：</li></ol>
+<ul><li>进入 <strong>设置 -&gt; 应用与权限 -&gt; 应用管理</strong>，找到对应客户端。</li><li>点击 <strong>电池 / 耗电管理 -&gt; 后台耗电管理</strong>，切换为 <strong>允许后台高耗电</strong>；在 <strong>权限</strong> 中开启 <strong>自启动</strong> 与关联启动。</li><li>呼出后台多任务界面，下滑或点击菜单锁定该应用。</li></ul>
+<p>如果您想在不借助电脑的情况下核实电池优化是否已真正放行，可以直接在手机上完成二次确认：</p>
+<ol><li><strong>查看系统电池优化列表</strong>：进入手机 <strong>设置 -&gt; 电池（或应用管理）-&gt; 电池优化 / 耗电保护</strong>，切换筛选条件为“所有应用”或“未优化”，确认代理客户端处于 <strong>不优化 / 无限制</strong> 名单中。</li><li><strong>观察锁屏唤醒实测</strong>：开启代理后将手机息屏静置 15–20 分钟，再点亮屏幕直接打开外网网页；若无需重连即可秒开，说明后台保活已生效。</li></ol>
+<h2>额外续航与稳定性建议</h2>
+<p>完成系统放行后，建议在代理客户端开启“常驻通知”与“断线重连”，并关闭不必要的高频测速刷新以减少耗电。如需更稳连接，可查看 <a href="../../compare/index.html">套餐对比</a> 选低丢包线路。</p>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>锁后台后重启手机依然不自启</strong>：部分系统在“一键清理内存”或夜间自动优化后会重置后台状态，切勿点击系统桌面自带的“一键加速”清理全部应用；如需开机自动挂起，请在客户端设置中同步勾选“开机自启”。</li><li><strong>同时开了系统“超级省电”导致断网</strong>：超级省电模式会强制接管所有白名单并切断后台数据通道，使用代理期间请保持标准或均衡性能模式。</li><li><strong>使用 Clash/Sing-box 后微信消息延迟</strong>：通常不是杀后台导致，而是代理客户端与国内推送心跳冲突，建议参考 <a href="../../tutorials/index.html">教程中心</a> 配置分应用代理放行微信。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../android-06-android-per-app-proxy/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">Android 分应用代理（黑白名单）配置教程：让网银、外卖与国内 App 强制直连</span>
+          </a>
+          <a class="prev-next-card is-next" href="../android-08-android-private-dns-setup/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">Android 私人 DNS（DoT）与代理客户端 DNS 冲突排查及最佳设置</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=android">查看「Android 安卓教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-01-flclash-android-guide/index.html">Android 安装与配置 FlClash 完整教程：跨平台 Mihomo 首选客户端</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详解 Android 端 FlClash 的下载安装、Mihomo 订阅导入、分流模式切换及 TUN 虚拟网卡开启方法，帮助安卓用户快速上手跨平台代理客户端。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Android</span><a href="../android-01-flclash-android-guide/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-02-clash-meta-android/index.html">Clash Meta for Android（CMFA）导入订阅、选节点与定时更新教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">介绍 Clash Meta for Android 的基础设置流程，包含订阅链接导入、定时自动更新频率配置、测速选节点及常用分流选项排查。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Android</span><a href="../android-02-clash-meta-android/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-03-v2rayng-setup-guide/index.html">Android v2rayNG 新手配置教程：订阅更新、路由分流与真连接测试</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">手把手教你在 Android 上配置 v2rayNG，涵盖 V2Ray/VLESS 订阅导入、绕过局域网与大陆地址分流设置、真连接延迟测试及常见报错处理。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Android</span><a href="../android-03-v2rayng-setup-guide/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-04-nekobox-android-guide/index.html">NekoBox for Android 配置指南：Sing-box 内核与全协议支持</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">全面解析 NekoBox for Android 配置流程，涵盖 Sing-box 内核优势、Hysteria2/TUIC 订阅导入、路由分流及 TUN 模式调优。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Android</span><a href="../android-04-nekobox-android-guide/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">性价比机场</span><h3 style="font-size:0.96rem;"><a href="../../blog/budget-01-under-10rmb-airport-landscape/index.html">10 元以内性价比机场全景解析：低价背后的成本结构与合理预期</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">拆解 10 元以内性价比机场的线路构成、带宽与运维成本，帮预算有限的用户建立稳定预期，避免盲目追求低价踩坑。</p><div class="card-foot"><a href="../../blog/budget-01-under-10rmb-airport-landscape/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">性价比机场</span><h3 style="font-size:0.96rem;"><a href="../../blog/budget-02-cost-per-100gb-calculation/index.html">科学核算「每 100GB 真实成本」：别被高倍率与短有效期套路</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">教你用统一公式换算不同机场套餐的每 100GB 真实单价，识破节点倍率、周期重置与限速条款背后的隐性溢价。</p><div class="card-foot"><a href="../../blog/budget-02-cost-per-100gb-calculation/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/breezenet.jpg" alt="微风网络 Logo" loading="lazy"><div><h3><a href="../../brands/breezenet/index.html">微风网络 (Breezenet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL / IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">入门价格亲民且流量配额充沛，适合新手入门、日常高清流媒体与 AI 工具使用。</p>
+        <div class="card-foot"><strong>¥8 · 200 GB/月</strong><a href="../../brands/breezenet/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flycat.png" alt="飞猫云 Logo" loading="lazy"><div><h3><a href="../../brands/flycat/index.html">飞猫云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL / IPLC / 优质中转</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">7 元档位提供 150 GB/月流量，兼具性价比与多线中转/专线调度。</p>
+        <div class="card-foot"><strong>¥7 · 150 GB/月</strong><a href="../../brands/flycat/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flyv.png" alt="飞V Logo" loading="lazy"><div><h3><a href="../../brands/flyv/index.html">飞V</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优化线路</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">4.9 元起提供 100 GB/月流量，试错成本极低，适合入门或作为备用订阅。</p>
+        <div class="card-foot"><strong>¥4.9 · 100 GB/月</strong><a href="../../brands/flyv/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

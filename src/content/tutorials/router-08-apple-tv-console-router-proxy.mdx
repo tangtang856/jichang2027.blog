@@ -1,0 +1,44 @@
+---
+title: "通过软路由实现 Apple TV、PS5、Xbox 与 Switch 全屋无感代理教程"
+description: "无需修改主机复杂设置，利用 OpenWrt 软路由为 Apple TV、PS5、Xbox 和 Nintendo Switch 提供流媒体解锁与低延迟游戏联机代理。"
+categorySlug: "router"
+categoryLabel: "路由器与软路由教程"
+difficulty: "入门"
+platform: "路由器/Linux"
+publishedAt: 2026-11-23
+updatedAt: 2026-12-10
+tags: ["软路由", "AppleTV", "游戏机代理"]
+featured: false
+---
+
+虽然 Apple TV（tvOS）已经开始支持部分原生代理客户端，但像 PS5、Xbox Series X/S 以及 Nintendo Switch 这类主机依然无法直接运行主流代理工具，遇到商店打不开、云存档同步失败或跨区联机卡顿时往往束手无策。通过部署一台软路由，你可以让客厅所有娱乐设备「连上 Wi-Fi 或插上网线即用」，实现真正无感的全屋覆盖。
+
+## 准备工作与节点选择要求
+
+娱乐设备对节点协议和网络质量的要求与日常网页浏览不同，准备阶段请注意：
+
+- 软路由已作为主路由或旁路由正常运行（旁路由接法可先阅读[旁路由拓扑指南](/tutorials/router-05-bypass-gateway-setup)），并已启用 OpenClash、Nikki 或 HomeProxy 等支持 **TCP + UDP 全透明转发** 的插件。
+- **流媒体节点要求（Apple TV）**：需具备良好的原生 IP 解锁能力（如支持 Netflix、Disney+、YouTube 4K、Apple TV+），建议优先选择标注流媒体解锁的专线套餐，可在[机场品牌](/brands/)中筛选。
+- **游戏主机节点要求（PS5 / Xbox / Switch）**：务必确认节点支持 **FullCone UDP（全锥形 NAT）** 转发，并优先选用与游戏区服地理位置接近的低延迟节点（如日服选东京节点、港服选香港节点）。
+
+## 主机网络接入与软路由核心配置
+
+1. **开启软路由 UDP 代理转发**：无论是 OpenClash、Nikki 还是 PassWall，在插件设置中必须启用 **UDP 流量转发**（在 OpenClash 中确保模式非仅 TCP，且在控制面板中确认节点本身支持 UDP）。如果使用 Fake-IP 模式，建议在「DNS 设置 -> Fake-IP 过滤（Fake-IP-Filter）」中加入以下主流游戏联机域名，避免 STUN NAT 穿透异常：
+   - **NAT 穿透域名**：`+.stun.*.*` 与 `+.stun.*.*.*`（保证联机服务能正常探测 NAT 类型）
+   - **任天堂 Switch**：`*.nintendo.net`
+   - **索尼 PlayStation**：`*.playstation.net`
+   - **微软 Xbox**：`*.xboxlive.com`
+2. **将游戏机与 Apple TV 指向软路由**：
+   - **主路由模式下**：主机直接自动获取 DHCP 连接即可，无需任何手工参数。
+   - **旁路由模式下（若未全局接管 DHCP）**：在主机网络设置中选择「手动配置」，将「IP 地址」设为局域网空闲地址，「子网掩码」填 `255.255.255.0`，将「默认网关（路由器）」和「主 DNS」均设为软路由 IP（例如 `192.168.10.2`）。
+3. **为不同设备分流指定节点（推荐进阶）**：客厅里的 Apple TV 通常需要新加坡/美国节点看流媒体，而 PS5 需要香港/日本节点联机。你可以在软路由插件的「自定义规则」或策略组按源 IP 分流页面中添加两条源 IP 匹配（`SRC-IP-CIDR`）规则，并勾选跳过域名解析（`no-resolve`）：
+   - **Apple TV（如 `192.168.10.50/32`）**：按源 IP 匹配并指向专门的 **流媒体节点分组**（如 `StreamMediaGroup`）。
+   - **PS5 主机（如 `192.168.10.51/32`）**：按源 IP 匹配并指向专门的 **游戏加速节点分组**（如 `GameHKGroup`）。
+
+4. **验证联机与解锁状态**：在 Apple TV 中打开 Netflix 或 YouTube 测试 4K 缓冲速度；在 PS5/Switch 中进入「网络测试」，观察下载速度是否跑满带宽，以及 NAT 类型是否达到 **Type 2（或 Type A/B）**。
+
+## 常见问题与避坑提示
+
+- **Switch / PS5 测速 NAT 类型显示 Type 3 或 Type D**：这是由于代理节点未开启 FullCone UDP，或者软路由自身在运营商光猫之下处于多层 NAT 中。首先确认切换为明确支持 UDP/Game 的节点；其次尽量让主路由（或软路由）直接拨号获取公网 IP 或在光猫开启 DMZ。
+- **Apple TV 能打开 YouTube 但 Netflix 提示「正在使用代理」**：说明当前所选节点的 IP 被流媒体风控拦截，或存在 DNS 泄漏导致 IP 与 DNS 地域不匹配。请在面板中切换至标注「家宽/原生解锁」的节点，并检查软路由是否强制接管了 Apple TV 的 53 端口 DNS 查询。
+- **游戏机下载游戏更新包消耗大量机场流量**：Steam、PSN 与 Xbox 下载游戏本体通常在国内已有 CDN 加速节点（或流量极大），建议在分流规则中将游戏大文件下载域名（如 `*.dl.playstation.net`、`*.cdn.nintendo.net`）设置为 `DIRECT` 直连，仅让登录认证与联机对战走代理。更多设备精细控制可参考[按设备分流教程](/tutorials/)。

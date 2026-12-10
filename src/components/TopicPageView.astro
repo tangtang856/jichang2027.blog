@@ -1,0 +1,138 @@
+---
+import { getCollection } from 'astro:content';
+import BrandLogo from './BrandLogo.astro';
+import { CORE_TOPICS, SITE } from '../config/site';
+import { BRANDS } from '../data/brands';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  topicSlug: string;
+  title: string;
+  h1: string;
+  description: string;
+  canonicalPath: string;
+  intro: string;
+  highlights: { title: string; body: string }[];
+  brandSlugs: string[];
+  relatedTopicHrefs: string[];
+}
+
+const {
+  topicSlug,
+  title,
+  h1,
+  description,
+  canonicalPath,
+  intro,
+  highlights,
+  brandSlugs,
+  relatedTopicHrefs,
+} = Astro.props;
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '专题导航', href: '/topics/' },
+  { label: h1 },
+];
+
+const matchedBrands = BRANDS.filter((b) => brandSlugs.includes(b.slug));
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const topicPosts = allPosts.filter((p) => p.data.topicSlug === topicSlug);
+const relatedTopics = CORE_TOPICS.filter((t) => relatedTopicHrefs.includes(t.href));
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: h1,
+  description,
+  url: new URL(canonicalPath, SITE.url).href,
+  inLanguage: SITE.language,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  breadcrumbs={breadcrumbs}
+  structuredData={schema}
+>
+  <header class="glass-panel rounded-2xl p-6 sm:p-8 mb-8">
+    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 mb-2">
+      核心专题 · {h1}
+    </span>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-main mb-3">{h1}</h1>
+    <p class="text-sm sm:text-base text-sub leading-relaxed">{intro}</p>
+  </header>
+
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+    {highlights.map((item) => (
+      <article class="glass-panel rounded-2xl p-5">
+        <h2 class="font-bold text-base text-main mb-2">{item.title}</h2>
+        <p class="text-xs sm:text-sm text-sub leading-relaxed">{item.body}</p>
+      </article>
+    ))}
+  </section>
+
+  {matchedBrands.length > 0 && (
+    <section class="mb-10">
+      <div class="flex items-baseline justify-between mb-4">
+        <h2 class="text-xl font-bold text-white drop-shadow">相关机场品牌参考</h2>
+        <a href="/compare/" class="text-xs sm:text-sm font-semibold text-sky-200 hover:text-white">前往套餐对比 →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {matchedBrands.map((b) => {
+          const m = b.plans.find((p) => p.billingCycle === '月付') ?? b.plans[0];
+          return (
+            <article class="glass-panel rounded-2xl p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <BrandLogo name={b.name} initial={b.initial} logoUrl={b.logoUrl} />
+                <div>
+                  <h3 class="font-bold text-base text-main">
+                    <a href={`/brands/${b.slug}/`}>{b.name}</a>
+                  </h3>
+                  <p class="text-xs text-muted">{b.lineSummary}</p>
+                </div>
+              </div>
+              <p class="text-xs text-sub flex-1">{b.summary}</p>
+              <div class="flex items-center justify-between pt-2 border-t border-sky-300/25 text-xs">
+                <span class="font-semibold text-main">{m ? `${m.priceRmb} · ${m.trafficDisplay}` : '待确认'}</span>
+                <a href={b.affUrl} target="_blank" rel="sponsored nofollow" class="font-semibold underline text-sky-700 dark:text-sky-300">
+                  推广链接
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  {topicPosts.length > 0 && (
+    <section class="mb-10">
+      <h2 class="text-xl font-bold text-white drop-shadow mb-4">本专题相关文章</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {topicPosts.map((post) => (
+          <article class="glass-panel rounded-2xl p-5">
+            <h3 class="font-bold text-base text-main mb-1">
+              <a href={`/blog/${post.id}/`} class="hover:text-sky-600 dark:hover:text-sky-300">{post.data.title}</a>
+            </h3>
+            <p class="text-xs text-sub mb-2">{post.data.description}</p>
+            <a href={`/blog/${post.id}/`} class="text-xs font-semibold text-sky-600 dark:text-sky-300">阅读文章 →</a>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="glass-panel rounded-2xl p-6">
+    <h2 class="text-base font-bold text-main mb-3">相关专题延伸阅读</h2>
+    <div class="flex flex-wrap gap-2">
+      {relatedTopics.map((rt) => (
+        <a href={rt.href} class="px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-300/30 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/20">
+          {rt.keyword} →
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

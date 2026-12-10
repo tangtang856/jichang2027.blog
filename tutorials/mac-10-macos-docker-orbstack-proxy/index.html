@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>macOS Docker Desktop 与 OrbStack 配置镜像拉取代理详细教程 - 2027机场节点指南</title>
+  <meta name="description" content="详细介绍如何在 macOS 上为 Docker Desktop 和 OrbStack 配置 HTTP/HTTPS 代理，解决 docker pull 与容器内部构建联网超时问题。">
+  <meta name="keywords" content="macOS 客户端教程,macOS,macOS,Docker,OrbStack,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/mac-10-macos-docker-orbstack-proxy/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="macOS Docker Desktop 与 OrbStack 配置镜像拉取代理详细教程 - 2027机场节点指南">
+  <meta property="og:description" content="详细介绍如何在 macOS 上为 Docker Desktop 和 OrbStack 配置 HTTP/HTTPS 代理，解决 docker pull 与容器内部构建联网超时问题。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/mac-10-macos-docker-orbstack-proxy/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=macos">macOS 客户端教程</a></li><li><span aria-current="page">macOS Docker Desktop 与 OrbStack 配置镜像拉取代理详细教程</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=macos" style="font-weight:700;">macOS 客户端教程</a>（第 20 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../mac-09-macos-network-switch-proxy/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../ios-01-shadowrocket-beginner/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=macos">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=macos" class="pill" style="margin:0;">分类：macOS 客户端教程</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：macOS</span>
+          </div>
+          <h1>macOS Docker Desktop 与 OrbStack 配置镜像拉取代理详细教程</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">详细介绍如何在 macOS 上为 Docker Desktop 和 OrbStack 配置 HTTP/HTTPS 代理，解决 docker pull 与容器内部构建联网超时问题。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-10 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>对于在 Mac 上进行后端或 AI 开发的工程师而言，执行 <code>docker pull</code> 或 <code>docker build</code> 拉取 Docker Hub、GHCR 等海外镜像时经常遭遇连接超时。由于容器引擎运行在独立虚拟化层中，即使你在终端里配置了 <code>http_proxy</code>，Docker 守护进程默认也无法直接连通宿主机的 <code>127.0.0.1</code>。下面分别介绍 Docker Desktop 与轻量替代方案 OrbStack 的正确配置方式。</p>
+<h2>一、准备工作与客户端设置</h2>
+<p>在配置容器代理前，必须完成以下关键前置操作：</p>
+<ul><li>在你的 macOS 代理客户端（如 Clash Verge Rev、Mihomo Party、Surge）中，开启 <strong>「允许局域网连接（Allow LAN）」</strong>。</li><li><strong>原因</strong>：Docker 容器与虚拟机需要通过宿主机的局域网桥接地址或特殊域名访问代理端口，仅监听 <code>127.0.0.1</code> 会被拒绝连接。</li><li>确认代理端口（本文以常见的混合端口 <code>7897</code> 为例，请替换为你的实际端口）。</li></ul>
+<h2>二、Docker Desktop 与 OrbStack 配置步骤</h2>
+<h3>方案 A：Docker Desktop 图形化配置</h3>
+<ol><li>打开 Docker Desktop，点击右上角的 <strong>齿轮图标（Settings）</strong>。</li><li>在左侧菜单选择 <strong>「Resources -&gt; Proxies」</strong>。</li><li>打开 <strong>「Manual proxy configuration」</strong> 开关。</li><li>在 <code>Web Server (HTTP)</code> 和 <code>Secure Web Server (HTTPS)</code> 中均填入：</li></ol>
+<ul><li><code>http://host.docker.internal:7897</code>（或 <code>http://127.0.0.1:7897</code>，Docker Desktop 会自动映射到宿主机）。</li></ul>
+<ol><li>在 <code>Bypass proxy settings for these hosts &amp; domains</code> 中保留默认排除项：<code>localhost,127.0.0.1,*.local</code>。</li><li>点击右下角 <strong>「Apply &amp; restart」</strong> 重启引擎后即可测试拉取镜像。</li></ol>
+<h3>方案 B：OrbStack 配置方式</h3>
+<p>OrbStack 相比 Docker Desktop 更加轻量，且对网络代理的兼容性极佳：</p>
+<ol><li>如果你在代理客户端开启了 <strong>TUN 虚拟网卡模式</strong>，OrbStack 通常无需任何额外设置即可直接透明拉取海外镜像。</li><li>若未开启 TUN 模式、仅开启了系统代理，只需确保客户端开启了「允许局域网连接」，OrbStack 会自动读取 macOS 系统代理设置，或进入 <strong>「OrbStack Settings -&gt; Network」</strong> 确认「Use macOS system proxy」已勾选。</li><li>如需在镜像构建（<code>docker build</code>）阶段让容器内部执行的软件源或包管理器安装也走代理，不要填入 <code>127.0.0.1</code>，而是在构建命令中通过构建参数（<code>--build-arg</code>）显式注入宿主机内部映射域名，参数配置参考下表：</li></ol>
+<div class="table-wrap"><table><thead><tr><th>构建参数名</th><th>推荐填入地址（以端口 <code>7897</code> 为例）</th><th>作用说明</th></tr></thead><tbody><tr><td><strong>HTTP_PROXY</strong></td><td><code>http://host.docker.internal:7897</code></td><td>供容器构建阶段的普通 HTTP 请求经由宿主机代理转发</td></tr><tr><td><strong>HTTPS_PROXY</strong></td><td><code>http://host.docker.internal:7897</code></td><td>供容器内部拉取加密 HTTPS 依赖包或海外软件源使用</td></tr></tbody></table></div>
+<h2>三、常见问题与避坑提示</h2>
+<ul><li><strong>构建或拉取时报错拒绝连接</strong>：这是容器配置中最常见的错误，通常是因为容器虚拟网络内部把本地回环地址识别为了容器本身，而不是宿主机。请务必改用宿主机内部映射域名，并反复核对桌面代理客户端中的「允许局域网连接」开关是否已经真正打开且端口一致。</li><li><strong>拉取大型镜像耗尽机场月流量</strong>：部分深度学习框架或完整系统基础镜像体积动辄数个吉字节，直接通过高速节点拉取会迅速消耗套餐流量额度。建议结合规则分流，对于公开通用镜像优先尝试国内合规加速源，仅在拉取海外私有仓库或执行海外源包安装时开启容器代理；如需挑选高性价比大流量开发套餐，可参考<a href="../../compare/index.html">套餐对比</a>与<a href="../../brands/index.html">机场品牌</a>。</li><li><strong>配置生效后容器内依然无法解析镜像域名</strong>：这多半是容器守护进程在修改代理设置前缓存了异常的域名解析结果。建议完整重启容器引擎服务，或直接开启桌面代理客户端的虚拟网卡模式，让底层网络接口统一接管虚拟化层全部流量，避免逐个工具配置参数带来的遗漏（虚拟网卡的详细接管原理可查阅<a href="../../tutorials/index.html">教程中心</a>的相关文章）。</li><li><strong>多个客户端同时运行导致镜像源冲突</strong>：若此前曾修改过引擎配置里的镜像加速地址字段，请先清理失效的国内加速地址，防止引擎优先请求不可用镜像站而陷入长等待超时。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../mac-09-macos-network-switch-proxy/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">MacBook 切换公司与家庭 Wi-Fi 时代理自动适配与排障技巧</span>
+          </a>
+          <a class="prev-next-card is-next" href="../ios-01-shadowrocket-beginner/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">iPhone Shadowrocket（小火箭）新手零基础导入订阅与连接教程</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=macos">查看「macOS 客户端教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../mac-02-mihomo-party-macos/index.html">macOS 使用 Mihomo Party 快速导入订阅与开启虚拟网卡指南</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">手把手教你在 macOS 上使用 Mihomo Party 导入机场订阅、开启内核级 TUN 虚拟网卡，并解决常见权限授权问题。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · macOS</span><a href="../mac-02-mihomo-party-macos/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../mac-03-surge-mac-beginner/index.html">Surge for Mac 新手入门教程：导入托管配置、策略组与增强模式</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">面向 Surge for Mac 初学者的实战教程，涵盖托管配置导入、策略组手动与自动切换、以及增强模式（Enhanced Mode）接管流程。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · macOS</span><a href="../mac-03-surge-mac-beginner/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../mac-04-stash-macos-setup/index.html">Stash macOS 端配置教程：与 iOS 端 iCloud 同步规则与分流管理</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">讲解如何在 Mac 上配置 Stash，利用 iCloud 实现 macOS 与 iOS 端配置文件、覆写规则和节点分流策略的无缝同步。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · macOS</span><a href="../mac-04-stash-macos-setup/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../mac-05-flclash-macos-guide/index.html">FlClash macOS 端安装与权限授权、系统代理配置全流程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详细介绍基于 Flutter 与 ClashMeta 内核的 FlClash 在 macOS 上的安装方法、系统安全放行及代理/虚拟网卡配置步骤。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · macOS</span><a href="../mac-05-flclash-macos-guide/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">VPN推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/vpn-rec-01-how-to-choose-vpn-2027/index.html">2027 VPN 推荐决策框架：先明确场景，再按协议、隐私与预算筛选</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">面对市面上琳琅满目的 VPN 与代理工具，如何避免盲目跟风下单？本文梳理 2027 年实用的四维选型决策框架，帮你精准匹配需求。</p><div class="card-foot"><a href="../../blog/vpn-rec-01-how-to-choose-vpn-2027/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">VPN推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/vpn-rec-02-windows-vpn-selection/index.html">Windows 电脑端 VPN 与代理工具选型：系统集成、TUN 驱动与性能考量</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">Windows 桌面环境软件生态复杂，代理工具常面临系统代理失效或游戏流量无法接管的问题。本文解析 TUN 驱动与性能选型要点。</p><div class="card-foot"><a href="../../blog/vpn-rec-02-windows-vpn-selection/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/twilight.png" alt="暮光网络 Logo" loading="lazy"><div><h3><a href="../../brands/twilight/index.html">暮光网络</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">专线节点</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">主打稳定专线节点与均衡流量配额，适合日常 YouTube 4K 播放与常规办公。</p>
+        <div class="card-foot"><strong>¥20 · 120 GB/月</strong><a href="../../brands/twilight/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/civet.jpg" alt="灵猫 Logo" loading="lazy"><div><h3><a href="../../brands/civet/index.html">灵猫</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">面向白领办公与 4K 流媒体用户的 IPLC 专线机场，稳定性表现均衡。</p>
+        <div class="card-foot"><strong>¥25 · 150 GB/月</strong><a href="../../brands/civet/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/invisible.png" alt="隐形人 Logo" loading="lazy"><div><h3><a href="../../brands/invisible/index.html">隐形人</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL 纯专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">IEPL 纯专线架构搭配高纯净度落地节点，适合跨境团队与 AI 工具重度用户。</p>
+        <div class="card-foot"><strong>¥24 · 144 GB/月</strong><a href="../../brands/invisible/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

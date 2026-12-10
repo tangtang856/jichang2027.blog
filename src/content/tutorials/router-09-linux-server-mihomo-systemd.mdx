@@ -1,0 +1,55 @@
+---
+title: "Linux 服务器/树莓派部署 Mihomo + Systemd 守护进程与面板管理"
+description: "面向服务器与单板机用户，介绍如何在 Ubuntu/Debian/树莓派上原生部署 Mihomo 核心，配置 Systemd 开机自启与 TUN 透明代理。"
+categorySlug: "router"
+categoryLabel: "路由器与软路由教程"
+difficulty: "专业"
+platform: "路由器/Linux"
+publishedAt: 2026-11-26
+updatedAt: 2026-12-10
+tags: ["软路由", "Linux", "Mihomo"]
+featured: false
+---
+
+如果你手头有一台闲置的树莓派、香橙派，或者在家庭内网跑了一台运行 Ubuntu / Debian 的迷你主机（甚至需要作为网关为局域网或 Docker 容器提供统一出口），其实无需刷写 OpenWrt，直接在原生 Linux 系统上运行 **Mihomo** 并配合 **Systemd** 管理守护进程，不仅资源占用更低，升级维护也更加可控。
+
+## 准备工作与系统环境检查
+
+在开始部署之前，请通过 SSH 登录目标 Linux 设备并确认以下环境：
+
+- 操作系统为 **Ubuntu 22.04+/Debian 12+** 或兼容的 ARM Linux 发行版（树莓派 OS）。
+- 使用 `uname -m` 确认架构（`x86_64` 对应 `amd64`，`aarch64` 对应 `arm64`），并确认内核已加载 `tun` 模块（执行 `ls /dev/net/tun` 有输出即可）。
+- 若要让该设备作为局域网透明网关，需开启 Linux 内核 IP 转发；已准备好 Clash/Mihomo 格式订阅配置（选型参考[套餐对比](/compare/)）。
+
+## 部署步骤：安装 Mihomo 与配置 Systemd 服务
+
+1. **开启内核 IP 转发与防火墙检查**：若该机器仅用于本机代理可跳过转发设置，但作为旁路由或局域网网关时，必须开启内核 IPv4 转发功能。新建系统参数文件 `/etc/sysctl.d/99-mihomo.conf`，在其中写入 `net.ipv4.ip_forward = 1` 并保存，随后在终端通过 `sysctl` 工具重新加载系统内核参数使其立即生效。
+2. **下载安装 Mihomo 二进制文件**：从 Mihomo 官方 GitHub Releases 下载对应架构的压缩包，解压后重命名并放入系统路径 `/usr/local/bin/mihomo`，将其文件权限设置为可执行（**0755** 权限）并验证版本号输出正常；同时新建专门的配置目录 `/etc/mihomo`，用于存放后续的订阅配置、规则文件与地理数据库。
+3. **准备配置文件与 Web 面板**：将你的机场配置文件保存为 `/etc/mihomo/config.yaml`。为了通过浏览器方便切换节点并接管全局流量，请在配置文件顶部按下方参数表补全外部控制面板与 **TUN 模式** 核心选项：
+
+| 参数字段 | 建议填写值 | 作用说明 |
+| :--- | :--- | :--- |
+| **混合代理端口（mixed-port）** | `7890` | 同时监听 HTTP 与 SOCKS5 代理请求 |
+| **允许局域网（allow-lan）** | 开启（`true`） | 允许局域网其他设备通过本机进行代理 |
+| **运行模式（mode）** | 规则模式（`rule`） | 按规则自动区分国内直连与海外代理 |
+| **面板监听（external-controller）** | `0.0.0.0:9090` | 开放 Web 管理面板端口，并务必设置强密码（`secret`） |
+| **面板目录与源（external-ui / url）** | 目录设为 `ui`，指向 MetaCubeXD 发布包 | 首次启动时自动拉取并托管在线图形控制面板 |
+| **TUN 虚拟网卡（tun）** | 开启（`enable: true`），协议栈选 `system` | 接管系统底层流量，同时开启自动路由（`auto-route`）与自动探测网卡（`auto-detect-interface`） |
+
+4. **创建 Systemd 守护进程**：新建 `/etc/systemd/system/mihomo.service` 服务单元文件，确保进程异常退出时自动拉起并具备操作网络接口的权限。各区块关键配置项如下：
+
+| 配置区块 | 核心参数与设定值 | 作用说明 |
+| :--- | :--- | :--- |
+| **Unit 区块** | 描述设为 `Mihomo Daemon`，在 `network-online.target` 之后启动 | 确保系统网卡联网就绪后再启动代理核心 |
+| **Service 启动项** | 类型设为 `simple`，启动路径指向 `/usr/local/bin/mihomo -d /etc/mihomo` | 指定工作目录为 `/etc/mihomo`，便于自动加载配置与数据库 |
+| **Service 守护策略** | 失败自动重启（`Restart=on-failure`），间隔设为 `5s` | 遇到异常退出时在 5 秒后自动拉起恢复 |
+| **Service 权限集** | 为 `CapabilityBoundingSet` 与 `AmbientCapabilities` 赋予网络管理、低端口绑定与原始套接字权限 | 使守护进程有权限创建 TUN 虚拟网卡并监听特权端口 |
+| **Install 区块** | 安装目标设为多用户模式（`multi-user.target`） | 支持通过 Systemd 配置系统开机自启 |
+
+5. **启动并验证状态**：保存服务文件后，通过 `systemctl` 重新加载配置、启用开机自启并立即启动 **mihomo**，接着检查服务状态与运行日志确认无报错。随后在局域网电脑浏览器访问 `http://设备IP:9090/ui`，输入设定的密码即可打开控制面板。
+
+## 常见问题与避坑提示
+
+- **启用 TUN 后宿主机 SSH 断连或局部容器失联**：在服务器环境开启 `auto-route: true` 时，需确保 `tun` 配置或路由表中已排除局域网私有网段与 Docker 虚拟网桥网段（如 `172.17.0.0/16`），否则管理流量与容器通信会被错误路由进虚拟网卡；生产环境建议在 `tun` 下明确配置 `route-exclude-address` 放行内网地址段。
+- **`systemd-resolved` 占用 53 端口导致无法监听 DNS**：Ubuntu 默认启用 `systemd-resolved` 监听本地 `127.0.0.53:53`。若希望 Mihomo 直接接管局域网 53 端口，可改让 Mihomo 监听 `1053` 并用 `nftables` 转发，或在 `/etc/systemd/resolved.conf` 中关闭 `DNSStubListener`。
+- **配置文件更新与热重载**：修改 `/etc/mihomo/config.yaml` 后无需粗暴杀进程，可直接通过面板的「重载配置」按钮或调用 RESTful API（`PUT http://127.0.0.1:9090/configs`）实现无感热更新。同时建议通过 `logrotate` 或 `journald` 限制日志体积，避免长期运行占满树莓派 SD 卡空间。更多 Linux 与软路由进阶玩法可访问[教程中心](/tutorials/)或浏览[机场品牌](/brands/)选型指南。

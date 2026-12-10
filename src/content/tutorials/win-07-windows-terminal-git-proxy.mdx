@@ -1,0 +1,47 @@
+---
+title: "Windows PowerShell、CMD、Git 与 npm 命令行配置代理完整指南"
+description: "解决 Windows 终端默认不走系统代理的痛点，汇总 PowerShell、CMD、Git、npm 与 pip 的环境变量及客户端代理配置命令。"
+categorySlug: "windows"
+categoryLabel: "Windows 客户端教程"
+difficulty: "进阶"
+platform: "Windows"
+publishedAt: 2026-11-17
+updatedAt: 2026-12-10
+tags: ["Windows", "命令行代理", "Git"]
+featured: false
+---
+
+在 Windows 上开启代理客户端的“系统代理”后，浏览器通常能立刻畅通访问外网，但一回到开发者日常高频使用的 **CMD**、**PowerShell**、**Git** 或 **npm** 命令行工具，却依然经常遇到 `Connection timed out` 或 `Failed to connect to github.com`。这是因为绝大多数命令行程序默认不读取 Windows 系统代理设置，需要单独通过环境变量或自身配置指定本地代理端口。
+
+## 准备工作与前置条件
+
+在输入命令前，请先确认以下两个核心参数：
+
+1. **客户端正在运行**：确保 Clash Verge Rev、Mihomo Party、FlClash 或 v2rayN 已成功连接可用节点，可参考[教程中心](/tutorials/)完成基础配置。
+2. **确认本地监听端口**：查看你的客户端本地混合端口或 HTTP/SOCKS 端口。常见的默认端口为：Clash 系客户端混合端口 `7890`（HTTP 与 SOCKS5 共用），v2rayN 默认 HTTP 端口为 `10809`、SOCKS5 端口为 `10808`。下文命令以 `7890` 为例，使用时请按自身实际端口替换。
+
+## 各命令行工具代理配置步骤
+
+1. **CMD（命令提示符）临时代理**：在当前 CMD 窗口中直接用 `set` 注入环境变量（依次设置 `http_proxy=http://127.0.0.1:7890` 与 `https_proxy=http://127.0.0.1:7890`），仅对当前窗口生效，关闭后自动清除，适合临时下载资源。
+2. **PowerShell 临时代理与取消方法**：PowerShell 需通过 `$env:` 语法设置会话变量，分别将 `$env:HTTP_PROXY` 和 `$env:HTTPS_PROXY` 赋值为 `"http://127.0.0.1:7890"`；若需在当前会话恢复直连，执行 `Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY` 即可。注意 Windows PowerShell 自带的 `curl` 实为 `Invoke-WebRequest` 别名，测试连通性时建议改用 `curl.exe -I https://www.google.com`。
+3. **Git 专用代理配置（推荐仅针对 GitHub）**：为避免公司内网 GitLab 等本地仓库也被代理拦截，建议仅针对 `github.com` 单独指定代理；若希望所有 Git 仓库走 SOCKS5，则需同时设置全局 `http.proxy` 与 `https.proxy`（协议头使用 `socks5h://` 以确保域名由代理端解析）。取消时将对应命令末尾参数替换为 `--unset` 即可。
+4. **npm 与 pip 包管理器代理**：前端或 Python 开发者除切换国内镜像源外，也可在命令行中直接为 `npm` 写入 `proxy` 与 `https-proxy` 配置，或在使用 `pip install` 时追加 `--proxy` 参数实现单次走代理安装。
+
+各类命令行工具的常用代理参数对照如下表所示（实际使用时请将 `7890` 替换为你的客户端端口）：
+
+| 工具 / 终端 | 设置代理参数或关键命令 | 取消 / 恢复直连方式 |
+| :--- | :--- | :--- |
+| **CMD** | `set http_proxy=http://127.0.0.1:7890` 与 `set https_proxy=...` | 关闭 CMD 窗口，或将变量值置空 |
+| **PowerShell** | `$env:HTTP_PROXY="http://127.0.0.1:7890"` 与 `$env:HTTPS_PROXY=...` | 执行 `Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY` |
+| **Git（仅 GitHub）** | `git config --global http.https://github.com.proxy http://127.0.0.1:7890` | `git config --global --unset http.https://github.com.proxy` |
+| **Git（全局 SOCKS5）** | 为全局 `http.proxy` 与 `https.proxy` 填入 `socks5h://127.0.0.1:7890` | 对两项配置分别执行 `git config --global --unset` |
+| **npm** | `npm config set proxy http://127.0.0.1:7890` 及 `https-proxy` | 执行 `npm config delete proxy` 与 `delete https-proxy` |
+| **pip** | 安装包时在末尾追加 `--proxy http://127.0.0.1:7890` | 仅单次命令生效，下次不加参数即恢复直连 |
+
+## 常见问题与避坑提示
+
+- **误将 `HTTPS_PROXY` 的值写成 `https://127.0.0.1:7890`**：这是新手最高频的报错原因！本地代理端口本身通常不启用 TLS 加密，无论变量名是 `http_proxy` 还是 `https_proxy`，其值指向的协议头都必须是 `http://`（或 `socks5://`），否则必然出现 TLS 握手异常。
+- **已开启 TUN 虚拟网卡模式是否还需要配置**：如果你已经在客户端启用了 TUN 模式接管全局流量，理论上命令行程序会直接从网卡层走节点，**此时建议清空上述环境变量**，否则当你忘记启动客户端时，残留在全局系统变量里的 `127.0.0.1:7890` 会导致命令行全部报连接拒绝错误。
+- **Git SSH（`git@github.com:...`）不走 HTTP 代理**：上述 `git config` 仅对 `https://` 克隆方式生效；如果你使用 SSH 协议拉取代码，需要在用户目录 `~/.ssh/config` 中额外配置 `ProxyCommand` 配合 `connect.exe` 走本地 SOCKS 端口。
+- **想在 PowerShell 中长期保留快捷命令**：可以将 `setproxy` 与 `unsetproxy` 函数写入 `$PROFILE` 配置文件中，这样每次新开终端都能用一条短命令快速切换，既省事又不会像写死系统环境变量那样误伤直连应用。
+- **更多环境衔接教程**：如果你同时使用 Linux 子系统，还可继续阅读同系列的 WSL2 代理教程或前往[文章中心](/blog/)与[教程中心](/tutorials/)查阅进阶玩法。

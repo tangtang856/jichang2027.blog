@@ -1,0 +1,91 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { CORE_TOPICS, SITE } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.updatedAt.getTime() - a.data.updatedAt.getTime(),
+  );
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[(idx - 1 + posts.length) % posts.length],
+      nextPost: posts[(idx + 1) % posts.length],
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  prevPost: CollectionEntry<'blog'>;
+  nextPost: CollectionEntry<'blog'>;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content } = await render(post);
+const topicMeta = CORE_TOPICS.find((t) => t.slug === post.data.topicSlug) ?? CORE_TOPICS[0];
+const canonicalPath = `/blog/${post.id}/`;
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: topicMeta.keyword, href: topicMeta.href },
+  { label: post.data.title },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.publishedAt.toISOString(),
+  dateModified: post.data.updatedAt.toISOString(),
+  inLanguage: SITE.language,
+  articleSection: post.data.topicLabel,
+  keywords: post.data.tags.join(', '),
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(canonicalPath, SITE.url).href },
+};
+---
+
+<BaseLayout
+  title={`${post.data.title} - ${SITE.name}`}
+  description={post.data.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={post.data.publishedAt}
+  modifiedTime={post.data.updatedAt}
+  breadcrumbs={breadcrumbs}
+  structuredData={schema}
+>
+  <article class="glass-panel rounded-2xl p-6 sm:p-8 max-w-4xl mx-auto">
+    <header class="pb-5 mb-6 border-b border-sky-300/30">
+      <a href={topicMeta.href} class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 mb-2">
+        所属专题：{post.data.topicLabel}
+      </a>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-3">{post.data.title}</h1>
+      <p class="text-sm sm:text-base text-sub mb-3">{post.data.description}</p>
+      <div class="flex flex-wrap gap-4 text-xs text-muted">
+        <span>发布：{post.data.publishedAt.toLocaleDateString('zh-CN')}</span>
+        <span>更新：{post.data.updatedAt.toLocaleDateString('zh-CN')}</span>
+      </div>
+    </header>
+
+    <div class="space-y-4 text-sm sm:text-base text-sub leading-relaxed [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-main [&_h2]:mt-6 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-sky-600 dark:[&_a]:text-sky-300 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_th]:p-2.5 [&_th]:bg-sky-500/10 [&_th]:text-left [&_td]:p-2.5 [&_td]:border-t [&_td]:border-sky-300/20">
+      <Content />
+    </div>
+
+    <nav class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 pt-6 border-t border-sky-300/30" aria-label="上下篇导航">
+      <a href={`/blog/${prevPost.id}/`} class="p-3.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 transition">
+        <span class="block text-[11px] text-muted">← 上一篇</span>
+        <span class="text-sm font-semibold text-main">{prevPost.data.title}</span>
+      </a>
+      <a href={`/blog/${nextPost.id}/`} class="p-3.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 transition sm:text-right">
+        <span class="block text-[11px] text-muted">下一篇 →</span>
+        <span class="text-sm font-semibold text-main">{nextPost.data.title}</span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+title: "Surge iOS 端入门配置与多设备 iCloud 同步指南"
+description: "介绍 Surge iOS 的标准配置导入流程、模块（sgmodule）无损扩展用法，以及如何开启 iCloud Drive 实现 iPhone、iPad 与 Mac 配置同步。"
+categorySlug: "ios"
+categoryLabel: "iOS / iPadOS 教程"
+difficulty: "专业"
+platform: "iOS"
+publishedAt: 2026-11-26
+updatedAt: 2026-12-10
+tags: ["iOS", "Surge", "iCloud同步"]
+featured: false
+---
+
+Surge 是苹果生态中历史最悠久、工程化程度最高的网络调试与代理工具。对于同时拥有 iPhone、iPad 乃至 Mac 的多设备用户而言，Surge 不仅在性能与内存控制上表现优异，还原生支持通过 iCloud Drive 自动同步配置文件与模块，真正做到“一处修改、全端生效”。
+
+## 准备工作
+
+- **授权与版本**：已在海外区 App Store 下载 Surge iOS，并根据自身需求激活对应的基础版或 Pro 授权（iCloud 同步与部分高级模块功能需对应授权支持）。
+- **配置来源**：获取服务商提供的 Surge 托管配置链接（Managed Profile URL），或准备一套自建的基础 `.conf` 配置文件配合远程节点列表（`policy-path`）。
+- **Apple ID 状态**：所有需要同步的苹果设备均需在系统设置中登录同一个主 Apple ID，并开启 **iCloud Drive**。
+
+## 导入配置与开启 iCloud 同步步骤
+
+1. **导入初始配置文件**：打开 Surge，点击左上角当前配置名称 -> 选择“从 URL 下载配置（Download Profile from URL）”。如果机场直接提供 Surge 托管链接，粘贴后即可完成配置。若想保留高度自定义权，建议在 Surge 中新建一套本地配置，并在可视化界面中依次检查或填入以下三个核心区块的设置：
+   - **通用设置（General）**：日志级别设为 `notify`（仅记录通知级事件）；DNS 服务器填写国内高速公共解析（如 `223.5.5.5` 和 `119.29.29.29`）；在跳过代理（Skip Proxy）中保留局域网与本机地址段（`127.0.0.1`、`192.168.0.0/16`、`10.0.0.0/8`、`localhost`、`*.local`），防止内网设备连接异常。
+   - **策略组（Proxy Group）**：创建主用手动组 `Proxy`（类型选 **select**）和自动测速组 `Auto`（类型选 **url-test**，测速地址使用 `http://www.gstatic.com/generate_204`），并在外部节点列表（`policy-path`）一栏填入机场提供的 Surge 节点订阅 URL，更新间隔建议设为 `86400` 秒（每天自动刷新一次）。
+   - **分流规则（Rule）**：确保顶部包含系统内置直连规则（`RULE-SET SYSTEM` -> `DIRECT`）与大陆 IP 直连（`GEOIP CN` -> `DIRECT`），最底部由兜底规则（`FINAL` -> `Proxy`，勾选 DNS 解析失败时仍走代理）收尾。
+
+2. **使用模块（Module）无损扩展**：当你导入了机场的“托管配置（Managed Profile）”时，直接修改主文件会在下次托管更新时被还原。正确做法是在 Surge 首页点击“模块（Modules）” -> “安装新模块”，导入或新建 `.sgmodule` 文件来追加个人分流规则或调整系统参数，模块会在每次配置更新后自动叠加上去。
+3. **开启 iCloud Drive 配置同步**：点击左上角配置名称进入管理界面 -> 打开“iCloud Drive”标签或将本地配置文件通过菜单“移动到 iCloud Drive（Move to iCloud Drive）”。完成后，你的配置文件和模块都会存放在 iCloud 云盘的 `Surge` 目录下。
+4. **在其他设备接入同步配置**：在 iPad 或 Mac 上打开 Surge，进入配置列表后即可在 iCloud Drive 分区直接看到同一份 `.conf` 文件，点击选中即可启用。
+
+## 常见问题与避坑提示
+
+- **托管配置与 iCloud 同步冲突**：如果配置本身带有 `#!MANAGED-CONFIG` 头部声明，Surge 会将其视作服务端只读托管文件，部分本地修改无法跨设备同步。长期多设备使用建议采用“本地自定义主配置 + `policy-path` 仅引用节点列表”的架构。
+- **Mac 与 iOS 共用同一份配置报错**：由于 Surge Mac 与 Surge iOS 在局部参数（如 `interface`、`enhanced-mode` 网卡接管或桌面端独有指令）上存在细微差异，共用配置时可使用条件指令或避免写入单平台专属字段。
+- **如何查看实时分流排错**：在 Surge 底部“工具（Tools）” -> “请求查看器（Request）”中，能精确追踪每次请求从 DNS 解析、规则匹配到 TCP 握手的完整耗时，是排查线路延迟或规则漏配的利器。更多工具对比与选型参考可查阅[文章中心](/blog/)。

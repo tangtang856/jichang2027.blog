@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const breadcrumbs = [{ label: '首页', href: '/' }, { label: '站内搜索' }];
+---
+
+<BaseLayout
+  title="站内搜索：检索专题、机场品牌与文章 - 2027机场节点指南"
+  description="按关键词即时搜索 2027机场节点指南的 9 大核心专题、15 家机场品牌档案与文章中心内容。"
+  canonicalPath="/search/"
+  noindex={true}
+  breadcrumbs={breadcrumbs}
+>
+  <header class="glass-panel rounded-2xl p-6 sm:p-8 mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-2">站内搜索</h1>
+    <p class="text-sm text-sub mb-4">输入关键词（如「微风网络」「IEPL」「性价比」「VPN」），同时检索专题、品牌与文章。</p>
+    <form id="search-form" class="flex flex-wrap gap-2">
+      <label for="search-input" class="sr-only">搜索关键词</label>
+      <input
+        id="search-input"
+        type="search"
+        name="q"
+        placeholder="输入关键词..."
+        class="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl glass-strong text-sm text-main"
+      />
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 text-white font-semibold text-sm cursor-pointer">
+        搜索
+      </button>
+    </form>
+  </header>
+
+  <p id="search-status" class="text-xs text-sky-100 mb-4"></p>
+  <div id="search-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById('search-form');
+      var input = document.getElementById('search-input');
+      var statusEl = document.getElementById('search-status');
+      var resultsEl = document.getElementById('search-results');
+      if (!form || !input || !statusEl || !resultsEl) return;
+
+      var indexPromise = null;
+      function loadIndex() {
+        if (!indexPromise) {
+          indexPromise = fetch('/search-index.json').then(function (r) { return r.json(); });
+        }
+        return indexPromise;
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function runSearch(qRaw) {
+        var q = qRaw.trim().toLowerCase();
+        loadIndex().then(function (items) {
+          var matched = q
+            ? items.filter(function (it) {
+                var text = [it.type, it.title, it.description, (it.tags || []).join(' ')].join(' ').toLowerCase();
+                return text.indexOf(q) !== -1;
+              })
+            : items;
+          statusEl.textContent = q
+            ? '关键词「' + qRaw.trim() + '」共匹配 ' + matched.length + ' 条结果（涵盖专题 / 品牌 / 文章）'
+            : '显示全站共 ' + matched.length + ' 条索引';
+          resultsEl.innerHTML = matched.map(function (it) {
+            return '<article class="glass-panel rounded-2xl p-5 flex flex-col gap-2">' +
+              '<span class="inline-block w-fit px-2 py-0.5 rounded text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">' + esc(it.type) + '</span>' +
+              '<h2 class="font-bold text-base text-main"><a href="' + esc(it.url) + '">' + esc(it.title) + '</a></h2>' +
+              '<p class="text-xs text-sub flex-1">' + esc(it.description) + '</p>' +
+              '<a href="' + esc(it.url) + '" class="text-xs font-semibold text-sky-600 dark:text-sky-300">查看详情 →</a>' +
+              '</article>';
+          }).join('');
+        });
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var initQ = params.get('q') || '';
+      input.value = initQ;
+      runSearch(initQ);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = input.value;
+        var u = new URL(window.location.href);
+        if (v.trim()) u.searchParams.set('q', v.trim());
+        else u.searchParams.delete('q');
+        window.history.replaceState({}, '', u.toString());
+        runSearch(v);
+      });
+    })();
+  </script>
+</BaseLayout>

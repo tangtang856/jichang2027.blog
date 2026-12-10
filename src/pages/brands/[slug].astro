@@ -1,0 +1,323 @@
+---
+import BrandLogo from '../../components/BrandLogo.astro';
+import { BRAND_EXTRA_META } from '../../data/brandEnrichment';
+import { BRANDS, type BrandRecord } from '../../data/brands';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const extra = BRAND_EXTRA_META[brand.slug];
+const displayName = brand.englishName ? `${brand.name} (${brand.englishName})` : brand.name;
+const relatedBrands = brand.relatedSlugs
+  .map((slug) => BRANDS.find((b) => b.slug === slug))
+  .filter((b): b is BrandRecord => Boolean(b));
+
+const breadcrumbs = [
+  { label: '首页', href: '/' },
+  { label: '机场品牌', href: '/brands/' },
+  { label: brand.name },
+];
+
+const levelBadgeClass = (level: string) => {
+  switch (level) {
+    case '强烈推荐':
+      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/30';
+    case '表现均衡':
+      return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-400/30';
+    case '轻量适用':
+      return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/30';
+    default:
+      return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-400/30';
+  }
+};
+---
+
+<BaseLayout
+  title={extra.tdk.title}
+  description={extra.tdk.description}
+  keywords={extra.tdk.keywords}
+  canonicalPath={`/brands/${brand.slug}/`}
+  breadcrumbs={breadcrumbs}
+>
+  <article class="glass-panel rounded-2xl p-6 sm:p-8 mb-8 space-y-8">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-sky-300/30">
+      <div class="flex items-center gap-4">
+        <BrandLogo name={brand.name} initial={brand.initial} logoUrl={brand.logoUrl} size="lg" />
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+              {brand.lineSummary}
+            </span>
+            {brand.tags.map((tag) => (
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/40 dark:bg-slate-800/60 text-sub border border-sky-300/25">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-main">{displayName}</h1>
+          <p class="text-xs sm:text-sm text-muted mt-0.5">{brand.positioning}</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <a
+          href={brand.affUrl}
+          target="_blank"
+          rel="sponsored nofollow"
+          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 text-white font-semibold text-sm shadow hover:brightness-110 transition"
+        >
+          前往官网 / 推广链接
+        </a>
+        <a href="/compare/" class="px-4 py-2.5 rounded-xl glass-strong text-main font-semibold text-sm">
+          对比其他品牌
+        </a>
+      </div>
+    </header>
+
+    <!-- Brand Overview -->
+    <section class="space-y-3">
+      <h2 class="text-lg sm:text-xl font-bold text-main">品牌定位与综合概述</h2>
+      {brand.overview.map((paragraph) => (
+        <p class="text-sm sm:text-base text-sub leading-relaxed">{paragraph}</p>
+      ))}
+    </section>
+
+    <!-- Specs Grid -->
+    <section>
+      <h2 class="text-lg sm:text-xl font-bold text-main mb-3">核心参数速览</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {brand.specs.map((spec) => (
+          <div class="p-3.5 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25">
+            <div class="text-xs font-semibold text-muted mb-1">{spec.label}</div>
+            <div class="text-sm font-medium text-main">{spec.value}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Plans Table & Advice -->
+    <section>
+      <h2 class="text-lg sm:text-xl font-bold text-main mb-3">公开套餐价格与流量明细</h2>
+      <div class="overflow-x-auto rounded-xl border border-sky-300/30 mb-4">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead class="bg-sky-500/10 text-main">
+            <tr>
+              <th class="p-3 font-semibold whitespace-nowrap">套餐名称</th>
+              <th class="p-3 font-semibold whitespace-nowrap">付款周期</th>
+              <th class="p-3 font-semibold whitespace-nowrap">周期总额</th>
+              <th class="p-3 font-semibold whitespace-nowrap">流量额度</th>
+              <th class="p-3 font-semibold whitespace-nowrap">线路架构</th>
+              <th class="p-3 font-semibold whitespace-nowrap">差异提示</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sky-300/20 text-sub">
+            {brand.plans.map((plan) => (
+              <tr>
+                <td class="p-3 font-medium text-main whitespace-nowrap">{plan.planName}</td>
+                <td class="p-3 whitespace-nowrap">{plan.billingCycle}</td>
+                <td class="p-3 font-semibold text-sky-700 dark:text-sky-300 whitespace-nowrap">{plan.priceRmb}</td>
+                <td class="p-3 whitespace-nowrap">{plan.trafficDisplay}</td>
+                <td class="p-3 whitespace-nowrap">{plan.line}</td>
+                <td class="p-3 text-xs">{plan.diffNote ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25 text-sm text-sub">
+        <strong class="text-main">套餐与续费策略建议：</strong>{brand.planAdvice}
+      </div>
+    </section>
+
+    <!-- Node Coverage -->
+    <section class="space-y-3">
+      <h2 class="text-lg sm:text-xl font-bold text-main">节点地区分布与协议覆盖</h2>
+      <div class="flex flex-wrap gap-2">
+        {extra.nodeCoverage.regions.map((reg) => (
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/12 text-sky-700 dark:text-sky-300 border border-sky-300/30">
+            {reg}
+          </span>
+        ))}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25">
+          <div class="text-xs font-semibold text-muted mb-1">入口与传输架构</div>
+          <div class="text-sm text-sub">{extra.nodeCoverage.entryArch}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25">
+          <div class="text-xs font-semibold text-muted mb-1">支持协议与客户端</div>
+          <div class="text-sm text-sub">{extra.nodeCoverage.protocols}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25">
+          <div class="text-xs font-semibold text-muted mb-1">流媒体与 AI 解锁参考</div>
+          <div class="text-sm text-sub">{extra.nodeCoverage.unlockAndAi}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25">
+          <div class="text-xs font-semibold text-muted mb-1">倍率与流量控制说明</div>
+          <div class="text-sm text-sub">{extra.nodeCoverage.multiplierNote}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Speed Metrics -->
+    <section class="space-y-3">
+      <h2 class="text-lg sm:text-xl font-bold text-main">多时段节点测速与三网表现评估</h2>
+      <p class="text-xs sm:text-sm text-muted">{extra.speedMetrics.testNote}</p>
+      <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-300/30 text-xs sm:text-sm text-main font-medium">
+        <strong>三网宽带适配简评：</strong>{extra.speedMetrics.ispSummary}
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-sky-300/30">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead class="bg-sky-500/10 text-main">
+            <tr>
+              <th class="p-3 font-semibold whitespace-nowrap">节点区域</th>
+              <th class="p-3 font-semibold whitespace-nowrap">承载线路</th>
+              <th class="p-3 font-semibold whitespace-nowrap">延迟参考</th>
+              <th class="p-3 font-semibold whitespace-nowrap">晚高峰稳定度</th>
+              <th class="p-3 font-semibold whitespace-nowrap">吞吐表现参考</th>
+              <th class="p-3 font-semibold whitespace-nowrap">推荐用途</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sky-300/20 text-sub">
+            {extra.speedMetrics.rows.map((row) => (
+              <tr>
+                <td class="p-3 font-medium text-main whitespace-nowrap">{row.region}</td>
+                <td class="p-3 whitespace-nowrap">{row.lineType}</td>
+                <td class="p-3 font-semibold text-sky-700 dark:text-sky-300 whitespace-nowrap">{row.latencyRef}</td>
+                <td class="p-3 whitespace-nowrap">{row.peakStability}</td>
+                <td class="p-3">{row.throughputRef}</td>
+                <td class="p-3 text-xs">{row.scenarioFit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Core Highlights -->
+    <section>
+      <h2 class="text-lg sm:text-xl font-bold text-main mb-3">核心亮点与产品特色</h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {brand.highlights.map((item) => (
+          <li class="p-3.5 rounded-xl bg-sky-500/8 border border-sky-300/25 text-sm text-sub flex items-start gap-2.5">
+            <span class="text-sky-600 dark:text-sky-300 font-bold shrink-0">✦</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Routing & Architecture Analysis -->
+    <section class="p-5 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25 space-y-2">
+      <h2 class="text-lg sm:text-xl font-bold text-main">线路架构与网络表现解析</h2>
+      <p class="text-sm sm:text-base text-sub leading-relaxed">{brand.architectureAnalysis}</p>
+    </section>
+
+    <!-- Use Cases -->
+    <section>
+      <h2 class="text-lg sm:text-xl font-bold text-main mb-3">典型使用场景适配参考</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {brand.useCases.map((uc) => (
+          <div class="p-4 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-main">{uc.scene}</h3>
+              <span class={`px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${levelBadgeClass(uc.level)}`}>
+                {uc.level}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-sub leading-relaxed">{uc.detail}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Pros & Cons -->
+    <section>
+      <h2 class="text-lg sm:text-xl font-bold text-main mb-3">优势与选购注意事项</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-emerald-500/8 border border-emerald-400/25 space-y-2">
+          <h3 class="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-300">主要优势</h3>
+          <ul class="space-y-1.5 text-sm text-sub list-disc pl-5">
+            {brand.pros.map((pro) => (
+              <li>{pro}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-500/8 border border-amber-400/25 space-y-2">
+          <h3 class="text-sm sm:text-base font-bold text-amber-700 dark:text-amber-300">选购注意事项</h3>
+          <ul class="space-y-1.5 text-sm text-sub list-disc pl-5">
+            {brand.cons.map((con) => (
+              <li>{con}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section>
+      <h2 class="text-lg sm:text-xl font-bold text-main mb-3">常见问题解答（FAQ）</h2>
+      <div class="space-y-3">
+        {brand.faqs.map((faq) => (
+          <div class="p-4 rounded-xl bg-white/35 dark:bg-slate-900/45 border border-sky-300/25 space-y-1.5">
+            <h3 class="text-sm sm:text-base font-bold text-main">Q：{faq.question}</h3>
+            <p class="text-xs sm:text-sm text-sub leading-relaxed">A：{faq.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Disclosure -->
+    <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-300/30 text-xs text-sub">
+      <strong>选购与推广提示：</strong>建议优先通过「月付」验证本地宽带体验，不建议首次直接大额囤积长周期。本页包含指向服务商的
+      <a href={brand.affUrl} target="_blank" rel="sponsored nofollow" class="underline font-semibold">推广链接</a>，详情请参阅
+      <a href="/disclosure/" class="underline font-semibold">推广声明页</a>。
+    </div>
+  </article>
+
+  <!-- Related Brands -->
+  {relatedBrands.length > 0 && (
+    <section class="mb-4">
+      <div class="flex items-baseline justify-between mb-3">
+        <h2 class="text-lg font-bold text-white drop-shadow">同类及相邻档位品牌参考</h2>
+        <a href="/brands/" class="text-sm font-semibold text-sky-200 hover:underline">查看全部 15 家品牌 →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {relatedBrands.map((rb) => {
+          const rbMonthly = rb.plans.find((p) => p.billingCycle === '月付') ?? rb.plans[0];
+          return (
+            <article class="glass-panel rounded-2xl p-4 flex flex-col gap-2.5">
+              <div class="flex items-center gap-3">
+                <BrandLogo name={rb.name} initial={rb.initial} logoUrl={rb.logoUrl} size="sm" />
+                <div class="min-w-0">
+                  <h3 class="font-bold text-sm text-main truncate">
+                    <a href={`/brands/${rb.slug}/`} class="hover:text-sky-600 dark:hover:text-sky-300">
+                      {rb.name}{rb.englishName ? ` (${rb.englishName})` : ''}
+                    </a>
+                  </h3>
+                  <p class="text-[11px] text-muted">{rb.lineSummary}</p>
+                </div>
+              </div>
+              <p class="text-xs text-sub flex-1">{rb.summary}</p>
+              <div class="flex items-center justify-between pt-2 border-t border-sky-300/25 text-xs">
+                <span class="font-semibold text-main">{rbMonthly ? `${rbMonthly.priceRmb} · ${rbMonthly.trafficDisplay}` : '待确认'}</span>
+                <a href={`/brands/${rb.slug}/`} class="text-sky-600 dark:text-sky-300 font-semibold">查看详情 →</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
+</BaseLayout>

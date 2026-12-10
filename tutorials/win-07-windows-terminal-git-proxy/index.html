@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows PowerShell、CMD、Git 与 npm 命令行配置代理完整指南 - 2027机场节点指南</title>
+  <meta name="description" content="解决 Windows 终端默认不走系统代理的痛点，汇总 PowerShell、CMD、Git、npm 与 pip 的环境变量及客户端代理配置命令。">
+  <meta name="keywords" content="Windows 客户端教程,Windows,Windows,命令行代理,Git,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/win-07-windows-terminal-git-proxy/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Windows PowerShell、CMD、Git 与 npm 命令行配置代理完整指南 - 2027机场节点指南">
+  <meta property="og:description" content="解决 Windows 终端默认不走系统代理的痛点，汇总 PowerShell、CMD、Git、npm 与 pip 的环境变量及客户端代理配置命令。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/win-07-windows-terminal-git-proxy/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=windows">Windows 客户端教程</a></li><li><span aria-current="page">Windows PowerShell、CMD、Git 与 npm 命令行配置代理完整指南</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=windows" style="font-weight:700;">Windows 客户端教程</a>（第 7 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../win-06-singbox-windows-cli/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../win-08-windows-wsl2-proxy-setup/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=windows">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=windows" class="pill" style="margin:0;">分类：Windows 客户端教程</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：Windows</span>
+          </div>
+          <h1>Windows PowerShell、CMD、Git 与 npm 命令行配置代理完整指南</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">解决 Windows 终端默认不走系统代理的痛点，汇总 PowerShell、CMD、Git、npm 与 pip 的环境变量及客户端代理配置命令。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-17 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>在 Windows 上开启代理客户端的“系统代理”后，浏览器通常能立刻畅通访问外网，但一回到开发者日常高频使用的 <strong>CMD</strong>、<strong>PowerShell</strong>、<strong>Git</strong> 或 <strong>npm</strong> 命令行工具，却依然经常遇到 <code>Connection timed out</code> 或 <code>Failed to connect to github.com</code>。这是因为绝大多数命令行程序默认不读取 Windows 系统代理设置，需要单独通过环境变量或自身配置指定本地代理端口。</p>
+<h2>准备工作与前置条件</h2>
+<p>在输入命令前，请先确认以下两个核心参数：</p>
+<ol><li><strong>客户端正在运行</strong>：确保 Clash Verge Rev、Mihomo Party、FlClash 或 v2rayN 已成功连接可用节点，可参考<a href="../../tutorials/index.html">教程中心</a>完成基础配置。</li><li><strong>确认本地监听端口</strong>：查看你的客户端本地混合端口或 HTTP/SOCKS 端口。常见的默认端口为：Clash 系客户端混合端口 <code>7890</code>（HTTP 与 SOCKS5 共用），v2rayN 默认 HTTP 端口为 <code>10809</code>、SOCKS5 端口为 <code>10808</code>。下文命令以 <code>7890</code> 为例，使用时请按自身实际端口替换。</li></ol>
+<h2>各命令行工具代理配置步骤</h2>
+<ol><li><strong>CMD（命令提示符）临时代理</strong>：在当前 CMD 窗口中直接用 <code>set</code> 注入环境变量（依次设置 <code>http_proxy=http://127.0.0.1:7890</code> 与 <code>https_proxy=http://127.0.0.1:7890</code>），仅对当前窗口生效，关闭后自动清除，适合临时下载资源。</li><li><strong>PowerShell 临时代理与取消方法</strong>：PowerShell 需通过 <code>$env:</code> 语法设置会话变量，分别将 <code>$env:HTTP_PROXY</code> 和 <code>$env:HTTPS_PROXY</code> 赋值为 <code>&quot;http://127.0.0.1:7890&quot;</code>；若需在当前会话恢复直连，执行 <code>Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY</code> 即可。注意 Windows PowerShell 自带的 <code>curl</code> 实为 <code>Invoke-WebRequest</code> 别名，测试连通性时建议改用 <code>curl.exe -I https://www.google.com</code>。</li><li><strong>Git 专用代理配置（推荐仅针对 GitHub）</strong>：为避免公司内网 GitLab 等本地仓库也被代理拦截，建议仅针对 <code>github.com</code> 单独指定代理；若希望所有 Git 仓库走 SOCKS5，则需同时设置全局 <code>http.proxy</code> 与 <code>https.proxy</code>（协议头使用 <code>socks5h://</code> 以确保域名由代理端解析）。取消时将对应命令末尾参数替换为 <code>--unset</code> 即可。</li><li><strong>npm 与 pip 包管理器代理</strong>：前端或 Python 开发者除切换国内镜像源外，也可在命令行中直接为 <code>npm</code> 写入 <code>proxy</code> 与 <code>https-proxy</code> 配置，或在使用 <code>pip install</code> 时追加 <code>--proxy</code> 参数实现单次走代理安装。</li></ol>
+<p>各类命令行工具的常用代理参数对照如下表所示（实际使用时请将 <code>7890</code> 替换为你的客户端端口）：</p>
+<div class="table-wrap"><table><thead><tr><th>工具 / 终端</th><th>设置代理参数或关键命令</th><th>取消 / 恢复直连方式</th></tr></thead><tbody><tr><td><strong>CMD</strong></td><td><code>set http_proxy=http://127.0.0.1:7890</code> 与 <code>set https_proxy=...</code></td><td>关闭 CMD 窗口，或将变量值置空</td></tr><tr><td><strong>PowerShell</strong></td><td><code>$env:HTTP_PROXY=&quot;http://127.0.0.1:7890&quot;</code> 与 <code>$env:HTTPS_PROXY=...</code></td><td>执行 <code>Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY</code></td></tr><tr><td><strong>Git（仅 GitHub）</strong></td><td><code>git config --global http.https://github.com.proxy http://127.0.0.1:7890</code></td><td><code>git config --global --unset http.https://github.com.proxy</code></td></tr><tr><td><strong>Git（全局 SOCKS5）</strong></td><td>为全局 <code>http.proxy</code> 与 <code>https.proxy</code> 填入 <code>socks5h://127.0.0.1:7890</code></td><td>对两项配置分别执行 <code>git config --global --unset</code></td></tr><tr><td><strong>npm</strong></td><td><code>npm config set proxy http://127.0.0.1:7890</code> 及 <code>https-proxy</code></td><td>执行 <code>npm config delete proxy</code> 与 <code>delete https-proxy</code></td></tr><tr><td><strong>pip</strong></td><td>安装包时在末尾追加 <code>--proxy http://127.0.0.1:7890</code></td><td>仅单次命令生效，下次不加参数即恢复直连</td></tr></tbody></table></div>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>误将 <code>HTTPS_PROXY</code> 的值写成 <code>https://127.0.0.1:7890</code></strong>：这是新手最高频的报错原因！本地代理端口本身通常不启用 TLS 加密，无论变量名是 <code>http_proxy</code> 还是 <code>https_proxy</code>，其值指向的协议头都必须是 <code>http://</code>（或 <code>socks5://</code>），否则必然出现 TLS 握手异常。</li><li><strong>已开启 TUN 虚拟网卡模式是否还需要配置</strong>：如果你已经在客户端启用了 TUN 模式接管全局流量，理论上命令行程序会直接从网卡层走节点，<strong>此时建议清空上述环境变量</strong>，否则当你忘记启动客户端时，残留在全局系统变量里的 <code>127.0.0.1:7890</code> 会导致命令行全部报连接拒绝错误。</li><li><strong>Git SSH（<code>git@github.com:...</code>）不走 HTTP 代理</strong>：上述 <code>git config</code> 仅对 <code>https://</code> 克隆方式生效；如果你使用 SSH 协议拉取代码，需要在用户目录 <code>~/.ssh/config</code> 中额外配置 <code>ProxyCommand</code> 配合 <code>connect.exe</code> 走本地 SOCKS 端口。</li><li><strong>想在 PowerShell 中长期保留快捷命令</strong>：可以将 <code>setproxy</code> 与 <code>unsetproxy</code> 函数写入 <code>$PROFILE</code> 配置文件中，这样每次新开终端都能用一条短命令快速切换，既省事又不会像写死系统环境变量那样误伤直连应用。</li><li><strong>更多环境衔接教程</strong>：如果你同时使用 Linux 子系统，还可继续阅读同系列的 WSL2 代理教程或前往<a href="../../blog/index.html">文章中心</a>与<a href="../../tutorials/index.html">教程中心</a>查阅进阶玩法。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../win-06-singbox-windows-cli/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">Windows 部署 Sing-box 核心与配置 JSON 路由基础教程</span>
+          </a>
+          <a class="prev-next-card is-next" href="../win-08-windows-wsl2-proxy-setup/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=windows">查看「Windows 客户端教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-08-windows-wsl2-proxy-setup/index.html">Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">讲解 Windows 11/10 下 WSL2 访问宿主机代理的两种方案：Mirrored 镜像网络模式一键互通，以及传统 NAT 模式获取宿主机 IP 配置环境变量。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Windows</span><a href="../win-08-windows-wsl2-proxy-setup/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-09-windows-autostart-uwp-loopback/index.html">Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">解决 Windows 代理客户端开机弹出 UAC 权限框、微软商店/Xbox 等 UWP 应用无法联网以及入站连接被防火墙拦截的问题。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Windows</span><a href="../win-09-windows-autostart-uwp-loopback/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-10-windows-lan-share-proxy/index.html">Windows 开启局域网共享代理（Allow LAN）：让同网段手机与主机共享节点</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">教你开启 Windows 客户端的 Allow LAN 局域网共享功能，正确放行防火墙端口并在 iPhone、Android、Switch 等设备配置 HTTP/SOCKS5 代理。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Windows</span><a href="../win-10-windows-lan-share-proxy/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-01-clash-verge-rev-setup/index.html">Windows 安装与配置 Clash Verge Rev 完整入门教程（2027 最新版）</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">手把手教你下载安装 Clash Verge Rev，导入机场订阅链接、切换 Mihomo 内核与启用系统代理，适合 Windows 新手快速上手。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Windows</span><a href="../win-01-clash-verge-rev-setup/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">梯子推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/proxy-01-ss-vmess-vless-trojan-compare/index.html">主流代理协议横评：Shadowsocks、VMess、VLESS 与 Trojan 该怎么选？</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">对比 Shadowsocks、VMess、VLESS 与 Trojan 四大主流代理协议的加密机制、TLS 伪装能力与传输效率，帮你结合网络环境选出稳定方案。</p><div class="card-foot"><a href="../../blog/proxy-01-ss-vmess-vless-trojan-compare/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">梯子推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/proxy-02-hysteria2-tuic-quic-overview/index.html">Hysteria2 与 TUIC 协议解析：基于 QUIC 的高速传输优势与运营商 QOS 风险</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入分析 Hysteria2 与 TUIC 协议如何利用 QUIC 与 UDP 克服高丢包弱网瓶颈，同时客观看待国内宽带对 UDP 流量的 QoS 限速风险。</p><div class="card-foot"><a href="../../blog/proxy-02-hysteria2-tuic-quic-overview/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/breezenet.jpg" alt="微风网络 Logo" loading="lazy"><div><h3><a href="../../brands/breezenet/index.html">微风网络 (Breezenet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL / IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">入门价格亲民且流量配额充沛，适合新手入门、日常高清流媒体与 AI 工具使用。</p>
+        <div class="card-foot"><strong>¥8 · 200 GB/月</strong><a href="../../brands/breezenet/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/dalaocloud.png" alt="大佬云 Logo" loading="lazy"><div><h3><a href="../../brands/dalaocloud/index.html">大佬云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优质骨干中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">18 元起提供 180 GB/月大流量，适合跨境电商、团队办公与高码率视频。</p>
+        <div class="card-foot"><strong>¥18 · 180 GB/月</strong><a href="../../brands/dalaocloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flashleap.jpg" alt="闪跃 Logo" loading="lazy"><div><h3><a href="../../brands/flashleap/index.html">闪跃 (FlashLeap)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IPLC 纯专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">主打 IPLC 纯专线低延迟传输，适合外服联机与对晚高峰抖动敏感的用户。</p>
+        <div class="card-foot"><strong>¥24 · 150 GB/月</strong><a href="../../brands/flashleap/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+---
+title: "Cursor、VS Code 与 GitHub Copilot 配置代理教程：解决补全超时与登录失败"
+description: "手把手配置 Cursor、VS Code 与 GitHub Copilot 的网络代理、HTTP/2 兼容及证书信任问题，解决代码补全超时与 OAuth 登录中断。"
+categorySlug: "scenarios"
+categoryLabel: "AI工具、流媒体与跨境实操"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-07
+updatedAt: 2026-12-10
+tags: ["场景实操", "Cursor", "开发工具"]
+featured: false
+---
+
+在使用 Cursor 或 VS Code 搭配 GitHub Copilot 进行日常开发时，许多开发者会遇到浏览器能正常访问官网，但编辑器内部却频繁提示代码补全超时、Chat 面板断流或 OAuth 授权回调失败的情况。这是因为现代 IDE 底层同时依赖 Electron 网络栈、Node.js 请求模块以及局部终端进程，单一的系统代理往往无法覆盖全部链路。
+
+## 前置条件与环境检查
+
+开始前请确认代理客户端处于运行状态，并记下本地混合端口（例如 Clash 默认的 `7890` 或 sing-box 自定义的 `2080`）。如果尚未准备好稳定的开发向海外节点，建议先通过[套餐对比](/compare/)挑选支持低延迟长连接的线路。同时确保编辑器已更新至较新版本，避免旧版 Electron 存在 TLS 握手缺陷。
+
+## 分步配置：编辑器与内核双端对齐
+
+1. **在编辑器设置中显式指定代理地址**
+   打开 Cursor 或 VS Code，按 `Ctrl + ,`（macOS 为 `Cmd + ,`）进入设置界面，在顶部搜索框依次检索以下参数并按表填写（也可在用户配置文件 `settings.json` 中对应修改）：
+
+   | 设置项名称 | 建议填写值 | 作用说明 |
+   | --- | --- | --- |
+   | **Http: Proxy**（`http.proxy`） | `http://127.0.0.1:7890` | 指定本地代理客户端的监听地址与端口 |
+   | **Http: Proxy Support**（`http.proxySupport`） | 选择 **override** | 强制扩展宿主进程遵循此代理配置 |
+   | **Http: Proxy Strict SSL**（`http.proxyStrictSSL`） | 保持勾选（`true`） | 开启严格证书校验，保障传输安全 |
+   | **Cursor: Disable Http2**（`cursor.general.disableHttp2`） | 默认关闭（`false`） | 若中转节点兼容性差导致流式输出卡死，再勾选开启 |
+
+   注意：部分用户开启系统代理后仍无法连接 Copilot，将代理支持模式设为 **override** 往往能立刻生效；若遇到老旧中转节点对 HTTP/2 多路复用兼容性差，在 Cursor 设置中勾选禁用 HTTP/2 即可改善。
+
+2. **配置客户端分流规则防止 Auth 回调丢失**
+   GitHub OAuth 登录和 Cursor 模型调度涉及多个子域名，需在代理客户端的“规则配置”中添加域名后缀分流规则，将 `cursor.sh`、`cursorapi.com`（Cursor 模型与鉴权域名）以及 `githubcopilot.com`、`github.com`、`githubusercontent.com`（Copilot 补全与 GitHub 资源域名）统一路由至同一个低延迟手动策略组（例如 **Dev-Proxy**），避免鉴权中途切换 IP。
+
+3. **开启 TUN 模式接管底层语言服务器**
+   Cursor 后台的索引服务与部分 Copilot 语言服务器进程（Language Server）可能忽略编辑器自身的代理参数。最彻底的方式是在代理客户端开启 **TUN 模式**；如果不想开启全局虚拟网卡，也可以先打开系统终端，在当前会话中将 HTTP 与 HTTPS 代理环境变量临时指向 `http://127.0.0.1:7890`，再在该终端窗口中输入启动命令拉起 Cursor，让所有子进程自动继承代理环境。
+
+## 常见问题与避坑提示
+
+- **为什么提示 `self-signed certificate in certificate chain`？** 若你在企业内网或同时开启了抓包工具，会导致 TLS 证书校验失败。先排查是否有抓包软件抢占端口，必要时在排错阶段临时将 `http.proxyStrictSSL` 设为 `false`，但不建议长期关闭证书校验。
+- **Remote-SSH 连接远端服务器后 Copilot 失效：** 在 Remote-SSH 模式下，部分扩展运行在远端服务器上，此时本地的 `127.0.0.1:7890` 对远端无效。可以在[教程中心](/tutorials/)查看 SSH 远程转发或远端独立代理配置方案。
+- **部分节点补全延迟极高：** 代码补全对往返延迟（RTT）极为敏感，应优先选用香港、日本或新加坡等近距离直连或专线节点，避免绕道欧美高延迟线路，更多选型要点可参考[机场品牌](/brands/)与[文章中心](/blog/)。

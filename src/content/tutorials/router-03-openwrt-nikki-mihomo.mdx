@@ -1,0 +1,54 @@
+---
+title: "OpenWrt 新一代 Mihomo 插件（Nikki）轻量透明代理配置指南"
+description: "介绍如何在 OpenWrt 23.05/24.10 上安装与配置 Nikki（原 MihomoTProxy），打造基于 nftables 的轻量级透明代理。"
+categorySlug: "router"
+categoryLabel: "路由器与软路由教程"
+difficulty: "进阶"
+platform: "路由器/Linux"
+publishedAt: 2026-11-08
+updatedAt: 2026-12-10
+tags: ["软路由", "Nikki", "Mihomo"]
+featured: false
+---
+
+随着 OpenWrt 全面转向基于 `nftables` 的 `firewall4` 架构，传统依赖 `iptables` 兼容层的代理插件在部分新固件上容易出现规则冗余或性能损耗。**Nikki**（前身为 MihomoTProxy）是专为现代 OpenWrt 设计的轻量级 Mihomo 透明代理插件，原生支持 `tproxy` 与 `tun` 模式且配置结构极为精简。本文介绍如何从零部署 Nikki。
+
+## 准备工作与环境要求
+
+在安装 Nikki 之前，请核对以下环境条件：
+
+- OpenWrt 版本需为 **23.05 或 24.10+**，确保底层使用 `firewall4`（`nftables`）。老旧的 21.02 及更早基于 `iptables` 的固件不适用。
+- 确认路由器架构（常见为 `x86_64`、`aarch64_generic` 等），并在 SSH 中执行 `ubus call system board` 确认系统版本与包管理器（24.10 为 `opkg`，Snapshot/新版可能为 `apk`）。
+- 准备一个支持 Mihomo/Clash Meta 格式的机场订阅地址，可结合[套餐对比](/compare/)挑选延迟和协议适配度较好的方案。
+
+## 安装 Nikki 与内核包
+
+Nikki 将主程序、LuCI 界面和 Mihomo 内核拆分为了独立安装包，部署逻辑非常清晰。
+
+1. **下载安装包**：前往 Nikki 官方 GitHub Releases 页面，下载对应 OpenWrt 版本与 CPU 架构的压缩包，内部通常包含 `mihomo`（或 `nikki` 内核）、`nikki` 主脚本包及 `luci-app-nikki` 界面包（及中文语言包）。
+2. **上传并安装安装包**：将上述安装包上传至路由器后，在 LuCI 后台进入「系统 -> 软件包」，先点击「更新列表」同步软件源索引，再通过「上传软件包」依次安装 **nikki** 主包、**luci-app-nikki** 界面包以及 **luci-i18n-nikki-zh-cn** 中文语言包（如习惯 SSH 操作，也可按主程序、界面、语言包的顺序调用 `opkg` 或 `apk` 完成安装）。
+3. **验证内核与服务状态**：安装完成后刷新 LuCI 后台，在「服务 -> Nikki」即可看到控制面板。若固件自带了其他代理插件，务必提前将其停止并禁用开机自启，避免占用 7890/7893 等默认端口或劫持 `nftables` 链。
+
+## 核心配置与 Mixin 覆写
+
+Nikki 最大的特点是不去魔改你的完整订阅文件，而是通过 **Mixin（混入）** 或直接编辑运行参数，把透明代理必需的 `tproxy-port`、DNS 劫持与分流参数合并进 Mihomo 配置。
+
+1. **导入配置订阅**：进入「Nikki -> 配置订阅」，新建一条订阅并填入机场提供的 Clash 订阅链接。建议将「User-Agent」保持为 `clash.meta` 或 `mihomo`，以确保机场下发包含 Hysteria2、VLESS Reality 等新协议的节点。
+2. **选择透明代理模式**：进入「基本设置 -> 代理设置」，在「TCP/UDP 模式」中，大多数物理网口充足的路由器推荐选择 **TProxy 模式**，转发效率高且不额外创建虚拟网卡；若设备运行在 Docker 或特殊桥接环境下遇到 TProxy 异常，可切换为 **TUN 模式**。
+3. **配置 Mixin 关键项**：在「混入设置」中确认勾选开启「DNS 覆写」与「规则覆写」，并按以下推荐参数在对应的表单项中完成填写：
+
+| 设置项 | 推荐填写值 | 作用说明 |
+| :--- | :--- | :--- |
+| **DNS 开关** | 启用 | 由 Mihomo 内核统一接管 DNS 解析，避开本地污染 |
+| **增强模式** | **Fake-IP（假 IP 模式）** | 优先下发保留段假 IP，大幅加快海外网站首包建连 |
+| **Fake-IP 地址段** | `198.18.0.1/16` | 内核用于映射海外域名的私有保留 IP 地址池 |
+| **默认域名服务器** | 阿里 DoH（`https://dns.alidns.com/dns-query`） | 保障日常基础域名与加密上游的高速稳定解析 |
+| **代理节点域名服务器** | 阿里 DoH（`https://dns.alidns.com/dns-query`） | 专门解析机场节点域名自身，防止连接前产生解析死锁 |
+
+4. **开启服务并进入面板**：勾选「启用」并点击「保存并应用」。状态栏显示「运行中」后，点击面板入口进入 MetaCubeXD，即可测速并切换节点。
+
+## 常见问题与避坑提示
+
+- **安装时提示缺少 `kmod-nft-tproxy`**：这是系统缺少 `nftables` 的 TProxy 内核模块所致。请先执行 `opkg install kmod-nft-tproxy kmod-nft-socket`；若官方源内核版本与当前固件不一致导致无法安装，可在 Nikki 中改用 `TUN` 模式（需 `kmod-tun`）。
+- **开启后局域网设备无法互访或 NAS 断连**：检查「访问控制 -> 绕过列表」中是否保留了 `192.168.0.0/16`、`10.0.0.0/8` 等局域网私有网段直连，并确认开启了「绕过中国大陆 IP」。
+- **订阅更新失败**：如果机场订阅域名本身在墙外，请在「订阅设置」中勾选「通过代理更新」，或先手动导入一份初始配置文件让内核跑起来后再触发远程更新。更多路由器对比可参考[文章中心](/blog/)。

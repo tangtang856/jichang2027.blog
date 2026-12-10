@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import { TUTORIAL_CATEGORIES } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const tutorials = (await getCollection('tutorials', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.updatedAt.getTime() - a.data.updatedAt.getTime(),
+);
+
+const breadcrumbs = [{ label: '首页', href: '/' }, { label: '教程中心' }];
+---
+
+<BaseLayout
+  title="教程中心：100篇客户端配置、分流规则与网络排障实操指南 - 2027机场节点指南"
+  description="系统收录 100 篇全平台代理客户端教程，涵盖 Windows、macOS、iOS、Android、软路由、分流规则、协议调优、排障测速与 AI/流媒体实操。"
+  canonicalPath="/tutorials/"
+  breadcrumbs={breadcrumbs}
+>
+  <header class="glass-panel rounded-2xl p-6 sm:p-8 mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-2">教程中心</h1>
+    <p class="text-sm sm:text-base text-sub mb-4">
+      共收录 {tutorials.length} 篇全平台实操教程，覆盖客户端安装、分流规则、协议优化、故障排查与场景配置。
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <select id="tut-cat" class="px-3 py-2 rounded-xl glass-strong text-sm text-main">
+        <option value="ALL">全部分类（{tutorials.length}）</option>
+        {TUTORIAL_CATEGORIES.map((c) => (
+          <option value={c.slug}>{c.label}</option>
+        ))}
+      </select>
+      <select id="tut-diff" class="px-3 py-2 rounded-xl glass-strong text-sm text-main">
+        <option value="ALL">全部难度</option>
+        <option value="入门">入门</option>
+        <option value="进阶">进阶</option>
+        <option value="专业">专业</option>
+      </select>
+      <input id="tut-q" type="search" placeholder="筛选教程标题或关键词..." class="px-3 py-2 rounded-xl glass-strong text-sm text-main" />
+    </div>
+    <p id="tut-count" class="text-xs text-muted mt-3">共显示 {tutorials.length} 篇教程</p>
+  </header>
+
+  <div id="tut-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {tutorials.map((tut) => (
+      <article
+        class="glass-panel rounded-2xl p-5 flex flex-col gap-2.5 hover:border-sky-400 transition"
+        data-cat={tut.data.categorySlug}
+        data-diff={tut.data.difficulty}
+        data-search={`${tut.data.title} ${tut.data.description} ${tut.data.categoryLabel} ${tut.data.tags.join(' ')}`.toLowerCase()}
+      >
+        <div class="flex items-center justify-between gap-2 text-xs text-muted">
+          <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold">
+            {tut.data.categoryLabel}
+          </span>
+          <span class="px-2 py-0.5 rounded bg-white/40 dark:bg-slate-800/60 text-sub font-medium">
+            {tut.data.difficulty} · {tut.data.platform}
+          </span>
+        </div>
+        <h2 class="font-bold text-base text-main">
+          <a href={`/tutorials/${tut.id}/`} class="hover:text-sky-600 dark:hover:text-sky-300">{tut.data.title}</a>
+        </h2>
+        <p class="text-xs text-sub flex-1">{tut.data.description}</p>
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <time class="text-muted" datetime={tut.data.updatedAt.toISOString()}>
+            {tut.data.updatedAt.toLocaleDateString('zh-CN')}
+          </time>
+          <a href={`/tutorials/${tut.id}/`} class="font-semibold text-sky-600 dark:text-sky-300">查看教程 →</a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <script is:inline>
+    (function () {
+      var cat = document.getElementById('tut-cat');
+      var diff = document.getElementById('tut-diff');
+      var q = document.getElementById('tut-q');
+      var grid = document.getElementById('tut-grid');
+      var count = document.getElementById('tut-count');
+      if (!cat || !diff || !q || !grid || !count) return;
+      function filter() {
+        var cv = cat.value, dv = diff.value, qv = q.value.trim().toLowerCase(), n = 0;
+        grid.querySelectorAll('article').forEach(function (el) {
+          var ok = (cv === 'ALL' || el.dataset.cat === cv) &&
+                   (dv === 'ALL' || el.dataset.diff === dv) &&
+                   (!qv || (el.dataset.search || '').indexOf(qv) !== -1);
+          el.style.display = ok ? '' : 'none';
+          if (ok) n++;
+        });
+        count.textContent = '当前显示 ' + n + ' 篇教程';
+      }
+      cat.addEventListener('change', filter);
+      diff.addEventListener('change', filter);
+      q.addEventListener('input', filter);
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置 - 2027机场节点指南</title>
+  <meta name="description" content="讲解 Windows 11/10 下 WSL2 访问宿主机代理的两种方案：Mirrored 镜像网络模式一键互通，以及传统 NAT 模式获取宿主机 IP 配置环境变量。">
+  <meta name="keywords" content="Windows 客户端教程,Windows,Windows,WSL2,Mirrored 模式,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/win-08-windows-wsl2-proxy-setup/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置 - 2027机场节点指南">
+  <meta property="og:description" content="讲解 Windows 11/10 下 WSL2 访问宿主机代理的两种方案：Mirrored 镜像网络模式一键互通，以及传统 NAT 模式获取宿主机 IP 配置环境变量。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/win-08-windows-wsl2-proxy-setup/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=windows">Windows 客户端教程</a></li><li><span aria-current="page">Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=windows" style="font-weight:700;">Windows 客户端教程</a>（第 8 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../win-07-windows-terminal-git-proxy/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../win-09-windows-autostart-uwp-loopback/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=windows">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=windows" class="pill" style="margin:0;">分类：Windows 客户端教程</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：Windows</span>
+          </div>
+          <h1>Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">讲解 Windows 11/10 下 WSL2 访问宿主机代理的两种方案：Mirrored 镜像网络模式一键互通，以及传统 NAT 模式获取宿主机 IP 配置环境变量。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-18 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>在 Windows 上使用 <strong>WSL2（Windows Subsystem for Linux 2）</strong> 进行开发时，很多同学会发现一个头疼的问题：明明电脑上的代理客户端已经开启，但在 Ubuntu 子系统里执行 <code>apt update</code>、<code>git clone</code> 或拉取 Docker 镜像时依然极慢甚至超时。这是因为 WSL2 默认运行在独立的 NAT 虚拟子网中，子系统里的 <code>127.0.0.1</code> 指向的是 Linux 自身，而非 Windows 宿主机。</p>
+<h2>准备工作与前置条件</h2>
+<p>在配置 WSL2 共享代理前，请确认以下条件：</p>
+<ol><li><strong>区分系统版本</strong>：Windows 11 22H2 及以上版本（且 WSL 更新至较新版本）支持微软官方的 <strong>Mirrored（镜像网络模式）</strong>，配置最省心；Windows 10 用户则需使用传统的 NAT 宿主机 IP 方案。</li><li><strong>宿主机客户端运行正常</strong>：确保 Clash Verge Rev、v2rayN 或 FlClash 等客户端已在 Windows 上稳定连接节点，并记下代理端口（以 <code>7890</code> 为例）。</li><li><strong>核对发行版状态</strong>：打开 PowerShell 执行 <code>wsl --version</code>，确认当前安装的是现代架构的 WSL（Microsoft Store 版更佳）。</li></ol>
+<h2>两种网络模式的配置步骤</h2>
+<h3>方案一：Windows 11 开启 Mirrored 镜像网络（推荐）</h3>
+<ol><li><strong>编辑 <code>.wslconfig</code> 配置文件</strong>：在 Windows 资源管理器地址栏输入 <code>%UserProfile%</code> 打开用户主目录，新建或编辑名为 <code>.wslconfig</code> 的纯文本文件（注意不要带 <code>.txt</code> 后缀），按以下段落与键值填写并保存：</li></ol>
+<div class="table-wrap"><table><thead><tr><th>所属分组</th><th>配置项与赋值</th><th>作用说明</th></tr></thead><tbody><tr><td><code>[wsl2]</code></td><td><code>networkingMode=mirrored</code></td><td>启用镜像网络模式，使 WSL2 与宿主机共享同一网络栈</td></tr><tr><td><code>[wsl2]</code></td><td><code>dnsTunneling=true</code></td><td>启用 DNS 隧道，将子系统的域名解析统一交由 Windows 处理</td></tr><tr><td><code>[wsl2]</code></td><td><code>autoProxy=true</code></td><td>自动将 Windows 系统代理同步注入 WSL2 环境变量</td></tr><tr><td><code>[experimental]</code></td><td><code>hostAddressLoopback=true</code></td><td>允许子系统通过宿主机回环地址互通本地服务</td></tr></tbody></table></div>
+<ol><li><strong>彻底重启 WSL 实例</strong>：在 PowerShell 中执行 <code>wsl --shutdown</code> 完全关闭子系统，等待数秒后重新打开你的 Linux 终端。此时开启 <code>autoProxy=true</code> 后，WSL2 会自动继承 Windows 系统代理的环境变量；在子系统中直接访问 <code>127.0.0.1:7890</code> 也能直通宿主机，无需在客户端开启局域网共享。</li></ol>
+<h3>方案二：传统 NAT 模式动态获取宿主机 IP（Win10 / 旧版适用）</h3>
+<ol><li><strong>开启客户端 Allow LAN</strong>：如果无法使用镜像模式，首先必须在 Windows 代理客户端中开启 <strong>允许局域网连接（Allow LAN）</strong>，并允许代理程序通过 Windows 防火墙的“专用/公用”入站检查。</li><li><strong>在 <code>~/.bashrc</code> 配置动态宿主机代理</strong>：由于 NAT 模式下宿主机的虚拟网卡 IP 每次重启都可能变化，可在 WSL2 终端中查看默认网关 IP（在 <code>/etc/resolv.conf</code> 或通过 <code>ip route show</code> 的 <code>default</code> 行获取，例如 <code>172.24.16.1</code>）。建议用编辑器打开 <code>~/.bashrc</code>（或 <code>~/.zshrc</code>），在文件末尾按以下逻辑添加变量与快捷别名：</li></ol>
+<ul><li><strong>提取宿主机 IP</strong>：通过默认路由命令自动提取第三列网关地址并存入 <code>HOST_IP</code> 变量，避免每次手动查询。</li><li><strong>设置一键开启别名 <code>setproxy</code></strong>：同时导出 <code>ALL_PROXY</code>、<code>HTTP_PROXY</code> 和 <code>HTTPS_PROXY</code>，值均指向 <code>http://${HOST_IP}:7890</code>（请替换为你的实际端口）。</li><li><strong>设置一键关闭别名 <code>unsetproxy</code></strong>：用于取消上述三个环境变量，方便在需要直连内网或排查问题时随时恢复。</li></ul>
+<ol><li><strong>生效并测试连通性</strong>：执行 <code>source ~/.bashrc</code> 并运行 <code>setproxy</code>，随后使用 <code>curl -I https://www.google.com</code> 测试，若返回 <code>HTTP/1.1 200 OK</code> 或 <code>301/302</code> 状态码即代表代理打通成功。</li></ol>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>NAT 模式下请求一直卡死无响应</strong>：90% 的情况是 Windows Defender 防火墙拦截了来自 WSL 虚拟网卡（vEthernet WSL）的入站流量。可直接在防火墙高级设置中放行对应代理端口，或在 Windows 宿主机优先使用开启了 TUN 模式的客户端。</li><li><strong><code>autoProxy=true</code> 后某些工具仍直连</strong>：<code>autoProxy</code> 主要同步 Windows 的“系统代理”设置；如果你在 Windows 上只开了 TUN 模式而关闭了系统代理，WSL2 中就不会自动注入 <code>HTTP_PROXY</code> 变量，此时在 Mirrored 模式下依然可以手动在 Linux 里指定 <code>export HTTPS_PROXY=http://127.0.0.1:7890</code>。</li><li><strong>注意 Docker 与本地回环冲突</strong>：部分早期 WSL2 开发环境在开启 Mirrored 模式后，若涉及特定容器端口映射需留意 <code>hostAddressLoopback</code> 权限设置；遇到兼容问题时随时删除 <code>.wslconfig</code> 并 <code>wsl --shutdown</code> 即可还原。更多客户端优化技巧可查看<a href="../../tutorials/index.html">教程中心</a>。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../win-07-windows-terminal-git-proxy/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">Windows PowerShell、CMD、Git 与 npm 命令行配置代理完整指南</span>
+          </a>
+          <a class="prev-next-card is-next" href="../win-09-windows-autostart-uwp-loopback/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=windows">查看「Windows 客户端教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-09-windows-autostart-uwp-loopback/index.html">Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">解决 Windows 代理客户端开机弹出 UAC 权限框、微软商店/Xbox 等 UWP 应用无法联网以及入站连接被防火墙拦截的问题。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Windows</span><a href="../win-09-windows-autostart-uwp-loopback/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-10-windows-lan-share-proxy/index.html">Windows 开启局域网共享代理（Allow LAN）：让同网段手机与主机共享节点</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">教你开启 Windows 客户端的 Allow LAN 局域网共享功能，正确放行防火墙端口并在 iPhone、Android、Switch 等设备配置 HTTP/SOCKS5 代理。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Windows</span><a href="../win-10-windows-lan-share-proxy/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-01-clash-verge-rev-setup/index.html">Windows 安装与配置 Clash Verge Rev 完整入门教程（2027 最新版）</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">手把手教你下载安装 Clash Verge Rev，导入机场订阅链接、切换 Mihomo 内核与启用系统代理，适合 Windows 新手快速上手。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Windows</span><a href="../win-01-clash-verge-rev-setup/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-02-clash-verge-tun-mode/index.html">Clash Verge Rev 开启 TUN 虚拟网卡模式与服务模式（Service Mode）详细教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详解 Clash Verge Rev 中 TUN 虚拟网卡与系统代理的区别，指导安装 Service Mode 服务并配置 DNS 劫持，解决游戏与终端不走代理的问题。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Windows</span><a href="../win-02-clash-verge-tun-mode/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">梯子推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/proxy-01-ss-vmess-vless-trojan-compare/index.html">主流代理协议横评：Shadowsocks、VMess、VLESS 与 Trojan 该怎么选？</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">对比 Shadowsocks、VMess、VLESS 与 Trojan 四大主流代理协议的加密机制、TLS 伪装能力与传输效率，帮你结合网络环境选出稳定方案。</p><div class="card-foot"><a href="../../blog/proxy-01-ss-vmess-vless-trojan-compare/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">梯子推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/proxy-02-hysteria2-tuic-quic-overview/index.html">Hysteria2 与 TUIC 协议解析：基于 QUIC 的高速传输优势与运营商 QOS 风险</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入分析 Hysteria2 与 TUIC 协议如何利用 QUIC 与 UDP 克服高丢包弱网瓶颈，同时客观看待国内宽带对 UDP 流量的 QoS 限速风险。</p><div class="card-foot"><a href="../../blog/proxy-02-hysteria2-tuic-quic-overview/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/breezenet.jpg" alt="微风网络 Logo" loading="lazy"><div><h3><a href="../../brands/breezenet/index.html">微风网络 (Breezenet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL / IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">入门价格亲民且流量配额充沛，适合新手入门、日常高清流媒体与 AI 工具使用。</p>
+        <div class="card-foot"><strong>¥8 · 200 GB/月</strong><a href="../../brands/breezenet/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/dalaocloud.png" alt="大佬云 Logo" loading="lazy"><div><h3><a href="../../brands/dalaocloud/index.html">大佬云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优质骨干中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">18 元起提供 180 GB/月大流量，适合跨境电商、团队办公与高码率视频。</p>
+        <div class="card-foot"><strong>¥18 · 180 GB/月</strong><a href="../../brands/dalaocloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flashleap.jpg" alt="闪跃 Logo" loading="lazy"><div><h3><a href="../../brands/flashleap/index.html">闪跃 (FlashLeap)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IPLC 纯专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">主打 IPLC 纯专线低延迟传输，适合外服联机与对晚高峰抖动敏感的用户。</p>
+        <div class="card-foot"><strong>¥24 · 150 GB/月</strong><a href="../../brands/flashleap/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

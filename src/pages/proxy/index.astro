@@ -1,0 +1,19 @@
+---
+import TopicPageView from '../../components/TopicPageView.astro';
+---
+
+<TopicPageView
+  topicSlug="proxy"
+  title="梯子推荐：代理订阅、VPN 应用与自行管理方案比较 - 2027机场节点指南"
+  h1="梯子推荐"
+  description="比较机场代理订阅、一体化商业 VPN 应用与自行管理 VPS 三种方案在成本、分流灵活性与维护门槛上的差异。"
+  canonicalPath="/proxy/"
+  intro="选择梯子方案时，常见的三条路径分别是机场代理订阅、商业 VPN 应用以及自建 VPS。本页从长期可用性、分流控制与预算角度做客观对比。"
+  highlights={[
+    { title: '机场代理订阅', body: '支持 Clash / sing-box 规则分流，国内直连不降速，维护成本由服务商承担。' },
+    { title: '商业 VPN 应用', body: '全局隧道封装上手简单，但规则定制弹性较弱，部分高峰时段连通稳定性受限。' },
+    { title: '自行管理 VPS', body: '完全掌控服务端环境，但需自行处理线路优化、IP 维护与系统安全更新。' },
+  ]}
+  brandSlugs={['flycat', 'dalaocloud', 'flyv']}
+  relatedTopicHrefs={['/vpn/', '/vpn-recommendation/', '/budget/']}
+/>

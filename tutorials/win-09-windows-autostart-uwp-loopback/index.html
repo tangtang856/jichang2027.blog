@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程 - 2027机场节点指南</title>
+  <meta name="description" content="解决 Windows 代理客户端开机弹出 UAC 权限框、微软商店/Xbox 等 UWP 应用无法联网以及入站连接被防火墙拦截的问题。">
+  <meta name="keywords" content="Windows 客户端教程,Windows,Windows,UWP 回环,开机自启,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/win-09-windows-autostart-uwp-loopback/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程 - 2027机场节点指南">
+  <meta property="og:description" content="解决 Windows 代理客户端开机弹出 UAC 权限框、微软商店/Xbox 等 UWP 应用无法联网以及入站连接被防火墙拦截的问题。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/win-09-windows-autostart-uwp-loopback/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=windows">Windows 客户端教程</a></li><li><span aria-current="page">Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=windows" style="font-weight:700;">Windows 客户端教程</a>（第 9 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../win-08-windows-wsl2-proxy-setup/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../win-10-windows-lan-share-proxy/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=windows">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=windows" class="pill" style="margin:0;">分类：Windows 客户端教程</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：Windows</span>
+          </div>
+          <h1>Windows 代理开机静默自启、UWP 应用回环解除与防火墙放行教程</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">解决 Windows 代理客户端开机弹出 UAC 权限框、微软商店/Xbox 等 UWP 应用无法联网以及入站连接被防火墙拦截的问题。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-19 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>很多 Windows 用户配置好代理后，经常会在日常使用中遇到几个“系统级绊脚石”：每次开机都需要手动点一次 UAC 提权确认才能启动 TUN 模式；浏览器畅通无阻，但微软商店（Microsoft Store）、OneNote 或 Xbox 等 <strong>UWP 应用</strong>却提示无网络；或者开启端口共享后外部始终连不上。本文汇总了这三类 Windows 系统级权限与网络隔离问题的标准解法。</p>
+<h2>准备工作与前置条件</h2>
+<p>操作前请确认以下准备：</p>
+<ol><li><strong>管理员权限账户</strong>：配置任务计划、执行 <code>CheckNetIsolation</code> 与修改系统防火墙规则均需要 Windows 管理员权限。</li><li><strong>定位客户端路径</strong>：明确你所使用代理软件的完整安装路径（例如 <code>C:\Program Files\Clash Verge\clash-verge.exe</code>）及内核名称，建议避免将工具存放在桌面或临时目录。</li></ol>
+<h2>三项系统级优化操作步骤</h2>
+<h3>1. 实现开机免弹窗静默自启</h3>
+<p>如果你使用的客户端支持 <strong>Service Mode（服务模式）</strong>（如 Clash Verge Rev、Mihomo Party），只需安装系统服务后开启软件内置的“开机自启”，即可在普通权限下免 UAC 静默拉起 TUN。若使用的客户端必须以管理员权限启动（如开启了内置 TUN 的 v2rayN），则推荐利用 <strong>Windows 任务计划程序</strong> 替代软件自带自启：</p>
+<ol><li>按 <code>Win + S</code> 搜索并打开 <strong>任务计划程序</strong>，点击右侧 <strong>创建任务</strong>。</li><li>在“常规”页签填写名称，并勾选 <strong>使用最高权限运行</strong>；切换至“触发器”新建为 <strong>登录时</strong>。</li><li>在“操作”页签选择启动程序，填入客户端 <code>.exe</code> 绝对路径；在“条件”页签务必取消勾选 <strong>只有在计算机使用交流电源时才启动此任务</strong>（笔记本用户关键避坑点）。完成后关闭客户端自身的自启开关即可。</li></ol>
+<h3>2. 解除 UWP 应用网络回环限制</h3>
+<p>Windows 出于沙盒安全机制，默认禁止 UWP（现代商店）应用访问 <code>127.0.0.1</code> 本地回环代理地址。解除方式有两种：</p>
+<ol><li><strong>使用客户端内置工具</strong>：Clash Verge Rev、v2rayN 等主流工具的设置或主页菜单中均提供 <strong>UWP 应用回环限制解除（EnableLoopback）</strong> 按钮，打开后点击 <code>Exempt All</code> 并点击 <code>Save Changes</code> 保存即可。</li><li><strong>命令行单独豁免微软商店</strong>：若客户端未带图形工具，可以管理员身份打开 CMD 或 PowerShell，先输入 <code>CheckNetIsolation LoopbackExempt -s</code> 查看当前已获得回环豁免的 UWP 应用列表；如需单独放行 Microsoft Store 商店核心组件，则执行 <code>CheckNetIsolation LoopbackExempt -a -n=&quot;Microsoft.WindowsStore_8wekyb3d8bbwe&quot;</code>，看到 <code>OK.</code> 提示即表示放行成功。</li></ol>
+<h3>3. 配置 Windows 防火墙正确放行</h3>
+<p>首次运行代理内核时，Windows Defender 防火墙通常会弹出安全警报，请务必勾选 <strong>专用网络</strong> 允许访问。若当时误点取消导致局部断网，可前往 <strong>Windows 安全中心 &gt; 防火墙和网络保护 &gt; 允许应用通过防火墙</strong>，找到对应的客户端主程序与内核进程（如 <code>clash-verge.exe</code>、<code>verge-mihomo.exe</code>、<code>xray.exe</code>、<code>sing-box.exe</code>），手动勾选允许其在专用网络通信。</p>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>解除 UWP 回环后微软商店依然下载极慢</strong>：解除回环仅让 UWP 应用能够连接本地代理端口，若你的代理分流规则中把 <code>microsoft.com</code> 或商店 CDN 域名设为 <code>DIRECT</code>（直连），下载仍会走本地宽带；可根据实际需求在规则或覆写中调整对应域名策略。</li><li><strong>防火墙切勿盲目勾选“公用网络”放行</strong>：在咖啡厅、机场等公共 Wi-Fi 环境下，若代理程序开启了局域网共享且防火墙对公用网络完全放行，同网段陌生设备可能扫描并蹭用你的代理流量。</li><li><strong>使用 TUN 模式代替系统代理</strong>：对于大部分 UWP 应用无法联网的问题，其实直接按照<a href="../../tutorials/index.html">教程中心</a>启用客户端的 TUN 虚拟网卡模式，往往可以跳过系统回环限制直接完成接管。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../win-08-windows-wsl2-proxy-setup/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置</span>
+          </a>
+          <a class="prev-next-card is-next" href="../win-10-windows-lan-share-proxy/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">Windows 开启局域网共享代理（Allow LAN）：让同网段手机与主机共享节点</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=windows">查看「Windows 客户端教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-10-windows-lan-share-proxy/index.html">Windows 开启局域网共享代理（Allow LAN）：让同网段手机与主机共享节点</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">教你开启 Windows 客户端的 Allow LAN 局域网共享功能，正确放行防火墙端口并在 iPhone、Android、Switch 等设备配置 HTTP/SOCKS5 代理。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Windows</span><a href="../win-10-windows-lan-share-proxy/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-01-clash-verge-rev-setup/index.html">Windows 安装与配置 Clash Verge Rev 完整入门教程（2027 最新版）</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">手把手教你下载安装 Clash Verge Rev，导入机场订阅链接、切换 Mihomo 内核与启用系统代理，适合 Windows 新手快速上手。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Windows</span><a href="../win-01-clash-verge-rev-setup/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-02-clash-verge-tun-mode/index.html">Clash Verge Rev 开启 TUN 虚拟网卡模式与服务模式（Service Mode）详细教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详解 Clash Verge Rev 中 TUN 虚拟网卡与系统代理的区别，指导安装 Service Mode 服务并配置 DNS 劫持，解决游戏与终端不走代理的问题。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Windows</span><a href="../win-02-clash-verge-tun-mode/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../win-03-v2rayn-full-guide/index.html">Windows 使用 v2rayN 导入订阅、切换内核与配置分流全流程教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">全面讲解 Windows 经典客户端 v2rayN 的安装准备、订阅分组导入、Xray/Sing-box 核心切换以及自定义路由分流设置。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Windows</span><a href="../win-03-v2rayn-full-guide/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">梯子推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/proxy-01-ss-vmess-vless-trojan-compare/index.html">主流代理协议横评：Shadowsocks、VMess、VLESS 与 Trojan 该怎么选？</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">对比 Shadowsocks、VMess、VLESS 与 Trojan 四大主流代理协议的加密机制、TLS 伪装能力与传输效率，帮你结合网络环境选出稳定方案。</p><div class="card-foot"><a href="../../blog/proxy-01-ss-vmess-vless-trojan-compare/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">梯子推荐</span><h3 style="font-size:0.96rem;"><a href="../../blog/proxy-02-hysteria2-tuic-quic-overview/index.html">Hysteria2 与 TUIC 协议解析：基于 QUIC 的高速传输优势与运营商 QOS 风险</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入分析 Hysteria2 与 TUIC 协议如何利用 QUIC 与 UDP 克服高丢包弱网瓶颈，同时客观看待国内宽带对 UDP 流量的 QoS 限速风险。</p><div class="card-foot"><a href="../../blog/proxy-02-hysteria2-tuic-quic-overview/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/breezenet.jpg" alt="微风网络 Logo" loading="lazy"><div><h3><a href="../../brands/breezenet/index.html">微风网络 (Breezenet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL / IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">入门价格亲民且流量配额充沛，适合新手入门、日常高清流媒体与 AI 工具使用。</p>
+        <div class="card-foot"><strong>¥8 · 200 GB/月</strong><a href="../../brands/breezenet/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/dalaocloud.png" alt="大佬云 Logo" loading="lazy"><div><h3><a href="../../brands/dalaocloud/index.html">大佬云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优质骨干中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">18 元起提供 180 GB/月大流量，适合跨境电商、团队办公与高码率视频。</p>
+        <div class="card-foot"><strong>¥18 · 180 GB/月</strong><a href="../../brands/dalaocloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flashleap.jpg" alt="闪跃 Logo" loading="lazy"><div><h3><a href="../../brands/flashleap/index.html">闪跃 (FlashLeap)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IPLC 纯专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">主打 IPLC 纯专线低延迟传输，适合外服联机与对晚高峰抖动敏感的用户。</p>
+        <div class="card-foot"><strong>¥24 · 150 GB/月</strong><a href="../../brands/flashleap/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

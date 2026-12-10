@@ -1,0 +1,56 @@
+---
+title: "Netflix、Disney+、YouTube 与 TikTok 按地区分流策略组配置实战"
+description: "针对 Netflix、Disney+、YouTube 与 TikTok 的版权区域差异，手把手教你搭建按地区分流的流媒体策略组，兼顾 4K 流畅度与防断流。"
+categorySlug: "rules"
+categoryLabel: "分流规则与配置进阶"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-14
+updatedAt: 2026-12-10
+tags: ["分流规则", "流媒体解锁", "Netflix"]
+featured: false
+---
+
+使用代理观看海外流媒体时，不同平台的版权库与地区策略截然不同：YouTube 往往追求香港或新加坡的极速高带宽以跑满 4K/8K 码率；Netflix 需锁定新加坡、台湾或日本以获得丰富中文片源；而 TikTok 不仅屏蔽香港地区，还严格检测网络环境与 IP 归属。如果所有平台挤在同一个默认策略组里，经常会出现“切去美国看 TikTok 却拖慢了 YouTube 加载速度”的尴尬局面。
+
+## 准备工作
+
+- 明确订阅内各地区节点的解锁能力：例如香港节点通常不解锁 TikTok 且 Netflix 仅剩自制剧，而台湾、新加坡或日本节点往往具备较完整的流媒体版权。可先在[机场品牌](/brands/)与[套餐对比](/compare/)中核对节点原生解锁支持度。
+- 准备支持正则过滤节点（`filter`）的客户端内核（Mihomo / Clash Meta），以便自动按国家关键词归类节点，无需每次更新订阅后手动增删。
+
+## 按平台拆分的分流设计
+
+建议将流媒体细分为三个独立策略组，各司其职：
+
+| 策略组名称 | 对应平台 | 推荐地区选择 | 核心诉求 |
+| :--- | :--- | :--- | :--- |
+| `YouTube-4K` | YouTube | 香港、新加坡、台湾 | 低延迟、大带宽，稳跑高码率 |
+| `Stream-NF-Disney` | Netflix / Disney+ | 新加坡、台湾、日本 | 支持非自制剧解锁且带中文字幕 |
+| `TikTok-Region` | TikTok | 美国、日本、台湾 | 严格避开香港节点，防止无网络提示 |
+
+## 配置步骤与参数设置
+
+1. **创建带自动筛选的流媒体策略组**
+
+在配置面板或策略组列表（`proxy-groups`）中分别新建以下三个分组，并全部勾选或设置 **包含全部节点（include-all）** 搭配地区关键词正则过滤，这样每次机场更新订阅后会自动归类节点，无需手动增删：
+
+- **YouTube-4K（自动测速组）**：类型选 **自动测速（url-test）**，开启全节点引入，过滤关键词填入香港与新加坡常用标识（如 `港`、`HK`、`HongKong`、`狮城`、`SG`、`Singapore`，建议配合不区分大小写语法）。测速地址设为 Google 204 接口，测速间隔设为 **300** 秒，切换容差（`tolerance`）设为 **50** 毫秒，确保稳跑 4K 且不频繁跳线。
+- **Stream-NF-Disney（手动选择组）**：类型选 **手动选择（select）**，开启全节点引入，过滤关键词填入新加坡、台湾、日本与美国标识（`新`、`SG`、`台`、`TW`、`日`、`JP`、`美`、`US`），方便按片库需求手动切换解锁节点。
+- **TikTok-Region（手动选择组）**：类型选 **手动选择（select）**，开启全节点引入，过滤关键词仅保留美、日、台、英等可用地区（`美`、`US`、`日`、`JP`、`台`、`TW`、`英`、`UK`），从源头上彻底隔离香港节点。
+
+2. **添加平台主域名与后台 CDN 规则**
+
+为了避免视频切片 CDN 漏网导致“网页打得开、正片一直转圈加载不出”，添加分流规则时必须同时覆盖主域名与流媒体数据 CDN 域名。请在通用代理规则上方，统一采用 **域名后缀（DOMAIN-SUFFIX）** 匹配方式逐条添加：
+
+| 平台类别 | 规则类型 | 需绑定的核心与 CDN 域名后缀 | 指向策略组 |
+| :--- | :--- | :--- | :--- |
+| **YouTube** | **DOMAIN-SUFFIX** | `youtube.com`、`youtu.be`、`ytimg.com`、`googlevideo.com` | **YouTube-4K** |
+| **Netflix** | **DOMAIN-SUFFIX** | `netflix.com`、`netflix.net`、`nflxvideo.net` | **Stream-NF-Disney** |
+| **Disney+** | **DOMAIN-SUFFIX** | `disneyplus.com`、`bamgrid.com` | **Stream-NF-Disney** |
+| **TikTok** | **DOMAIN-SUFFIX** | `tiktok.com`、`tiktokv.com`、`tiktokcdn.com`、`byteoversea.com` | **TikTok-Region** |
+
+## 常见问题与避坑提示
+
+- **Netflix 依然提示代理错误或仅看自制剧**：这并非分流规则问题，而是所选节点的出口 IP 被 Netflix 标记为数据中心。此时只需在 `Stream-NF-Disney` 策略组内切换其他标注“流媒体解锁”或家宽落地的节点即可。
+- **YouTube 推荐流出现广告或定位漂移**：某些地区（如台湾或日本）节点的 YouTube 广告策略不同，若追求无广告体验，部分用户会偏爱特定冷门节点；但请注意不要开启过于激进的 `REJECT` 规则拦截 `googlevideo.com`，否则会导致正片直接报错无法播放。
+- **手机端 TikTok 依然无法刷出内容**：TikTok App 会额外读取手机 SIM 卡运营商码、系统时区及本地缓存。配置好 `TikTok-Region` 规则后，若仍无网络，需拔卡或关闭 App 定位权限并重装清理缓存。更多节点测速与流媒体排障技巧，请查阅[文章中心](/blog/)与[教程中心](/tutorials/)。

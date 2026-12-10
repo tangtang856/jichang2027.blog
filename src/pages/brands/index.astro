@@ -1,0 +1,57 @@
+---
+import BrandLogo from '../../components/BrandLogo.astro';
+import { BRANDS } from '../../data/brands';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const breadcrumbs = [{ label: '首页', href: '/' }, { label: '机场品牌' }];
+---
+
+<BaseLayout
+  title="机场品牌档案：15家精选机场线路与套餐入口 - 2027机场节点指南"
+  description="浏览 15 家机场品牌独立档案，查看各品牌线路架构、月付起步价格、流量配额、详情页与推广链接入口。"
+  canonicalPath="/brands/"
+  breadcrumbs={breadcrumbs}
+>
+  <header class="glass-panel rounded-2xl p-6 sm:p-8 mb-8">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-2">机场品牌档案</h1>
+    <p class="text-sm sm:text-base text-sub">
+      共收录 {BRANDS.length} 家机场品牌。点击任意品牌卡片可打开独立详情页查看完整套餐表，或前往 <a href="/compare/" class="underline font-semibold">套餐对比</a> 按周期筛选。
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {BRANDS.map((brand) => {
+      const monthly = brand.plans.find((p) => p.billingCycle === '月付') ?? brand.plans[0];
+      return (
+        <article class="glass-panel rounded-2xl p-5 flex flex-col gap-3 hover:border-sky-400 transition">
+          <div class="flex items-center gap-3">
+            <BrandLogo name={brand.name} initial={brand.initial} logoUrl={brand.logoUrl} />
+            <div class="min-w-0">
+              <h2 class="font-bold text-base text-main truncate">
+                <a href={`/brands/${brand.slug}/`} class="hover:text-sky-600 dark:hover:text-sky-300">
+                  {brand.name}{brand.englishName ? ` (${brand.englishName})` : ''}
+                </a>
+              </h2>
+              <p class="text-xs text-muted">{brand.lineSummary}</p>
+            </div>
+          </div>
+          <p class="text-xs text-sub flex-1">{brand.summary}</p>
+          <div class="flex flex-wrap gap-1.5">
+            {brand.tags.map((tag) => (
+              <span class="px-2 py-0.5 rounded-full text-[11px] bg-sky-500/10 text-sky-700 dark:text-sky-300">{tag}</span>
+            ))}
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-sky-300/25 text-xs">
+            <span class="font-semibold text-main">{monthly ? `${monthly.priceRmb} · ${monthly.trafficDisplay}` : '待确认'}</span>
+            <div class="flex items-center gap-3">
+              <a href={`/brands/${brand.slug}/`} class="text-sky-600 dark:text-sky-300 font-semibold">品牌详情</a>
+              <a href={brand.affUrl} target="_blank" rel="sponsored nofollow" class="font-semibold underline text-sky-700 dark:text-sky-200">
+                推广链接
+              </a>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</BaseLayout>

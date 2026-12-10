@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux 服务器/树莓派部署 Mihomo + Systemd 守护进程与面板管理 - 2027机场节点指南</title>
+  <meta name="description" content="面向服务器与单板机用户，介绍如何在 Ubuntu/Debian/树莓派上原生部署 Mihomo 核心，配置 Systemd 开机自启与 TUN 透明代理。">
+  <meta name="keywords" content="路由器与软路由教程,路由器/Linux,软路由,Linux,Mihomo,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/router-09-linux-server-mihomo-systemd/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Linux 服务器/树莓派部署 Mihomo + Systemd 守护进程与面板管理 - 2027机场节点指南">
+  <meta property="og:description" content="面向服务器与单板机用户，介绍如何在 Ubuntu/Debian/树莓派上原生部署 Mihomo 核心，配置 Systemd 开机自启与 TUN 透明代理。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/router-09-linux-server-mihomo-systemd/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=router">路由器与软路由教程</a></li><li><span aria-current="page">Linux 服务器/树莓派部署 Mihomo + Systemd 守护进程与面板管理</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=router" style="font-weight:700;">路由器与软路由教程</a>（第 49 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../router-08-apple-tv-console-router-proxy/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../router-10-router-device-bypass-acl/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=router">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=router" class="pill" style="margin:0;">分类：路由器与软路由教程</a>
+            <span class="tag-chip">难度：专业</span>
+            <span class="tag-chip">平台：路由器/Linux</span>
+          </div>
+          <h1>Linux 服务器/树莓派部署 Mihomo + Systemd 守护进程与面板管理</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">面向服务器与单板机用户，介绍如何在 Ubuntu/Debian/树莓派上原生部署 Mihomo 核心，配置 Systemd 开机自启与 TUN 透明代理。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-26 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>如果你手头有一台闲置的树莓派、香橙派，或者在家庭内网跑了一台运行 Ubuntu / Debian 的迷你主机（甚至需要作为网关为局域网或 Docker 容器提供统一出口），其实无需刷写 OpenWrt，直接在原生 Linux 系统上运行 <strong>Mihomo</strong> 并配合 <strong>Systemd</strong> 管理守护进程，不仅资源占用更低，升级维护也更加可控。</p>
+<h2>准备工作与系统环境检查</h2>
+<p>在开始部署之前，请通过 SSH 登录目标 Linux 设备并确认以下环境：</p>
+<ul><li>操作系统为 <strong>Ubuntu 22.04+/Debian 12+</strong> 或兼容的 ARM Linux 发行版（树莓派 OS）。</li><li>使用 <code>uname -m</code> 确认架构（<code>x86_64</code> 对应 <code>amd64</code>，<code>aarch64</code> 对应 <code>arm64</code>），并确认内核已加载 <code>tun</code> 模块（执行 <code>ls /dev/net/tun</code> 有输出即可）。</li><li>若要让该设备作为局域网透明网关，需开启 Linux 内核 IP 转发；已准备好 Clash/Mihomo 格式订阅配置（选型参考<a href="../../compare/index.html">套餐对比</a>）。</li></ul>
+<h2>部署步骤：安装 Mihomo 与配置 Systemd 服务</h2>
+<ol><li><strong>开启内核 IP 转发与防火墙检查</strong>：若该机器仅用于本机代理可跳过转发设置，但作为旁路由或局域网网关时，必须开启内核 IPv4 转发功能。新建系统参数文件 <code>/etc/sysctl.d/99-mihomo.conf</code>，在其中写入 <code>net.ipv4.ip_forward = 1</code> 并保存，随后在终端通过 <code>sysctl</code> 工具重新加载系统内核参数使其立即生效。</li><li><strong>下载安装 Mihomo 二进制文件</strong>：从 Mihomo 官方 GitHub Releases 下载对应架构的压缩包，解压后重命名并放入系统路径 <code>/usr/local/bin/mihomo</code>，将其文件权限设置为可执行（<strong>0755</strong> 权限）并验证版本号输出正常；同时新建专门的配置目录 <code>/etc/mihomo</code>，用于存放后续的订阅配置、规则文件与地理数据库。</li><li><strong>准备配置文件与 Web 面板</strong>：将你的机场配置文件保存为 <code>/etc/mihomo/config.yaml</code>。为了通过浏览器方便切换节点并接管全局流量，请在配置文件顶部按下方参数表补全外部控制面板与 <strong>TUN 模式</strong> 核心选项：</li></ol>
+<div class="table-wrap"><table><thead><tr><th>参数字段</th><th>建议填写值</th><th>作用说明</th></tr></thead><tbody><tr><td><strong>混合代理端口（mixed-port）</strong></td><td><code>7890</code></td><td>同时监听 HTTP 与 SOCKS5 代理请求</td></tr><tr><td><strong>允许局域网（allow-lan）</strong></td><td>开启（<code>true</code>）</td><td>允许局域网其他设备通过本机进行代理</td></tr><tr><td><strong>运行模式（mode）</strong></td><td>规则模式（<code>rule</code>）</td><td>按规则自动区分国内直连与海外代理</td></tr><tr><td><strong>面板监听（external-controller）</strong></td><td><code>0.0.0.0:9090</code></td><td>开放 Web 管理面板端口，并务必设置强密码（<code>secret</code>）</td></tr><tr><td><strong>面板目录与源（external-ui / url）</strong></td><td>目录设为 <code>ui</code>，指向 MetaCubeXD 发布包</td><td>首次启动时自动拉取并托管在线图形控制面板</td></tr><tr><td><strong>TUN 虚拟网卡（tun）</strong></td><td>开启（<code>enable: true</code>），协议栈选 <code>system</code></td><td>接管系统底层流量，同时开启自动路由（<code>auto-route</code>）与自动探测网卡（<code>auto-detect-interface</code>）</td></tr></tbody></table></div>
+<ol><li><strong>创建 Systemd 守护进程</strong>：新建 <code>/etc/systemd/system/mihomo.service</code> 服务单元文件，确保进程异常退出时自动拉起并具备操作网络接口的权限。各区块关键配置项如下：</li></ol>
+<div class="table-wrap"><table><thead><tr><th>配置区块</th><th>核心参数与设定值</th><th>作用说明</th></tr></thead><tbody><tr><td><strong>Unit 区块</strong></td><td>描述设为 <code>Mihomo Daemon</code>，在 <code>network-online.target</code> 之后启动</td><td>确保系统网卡联网就绪后再启动代理核心</td></tr><tr><td><strong>Service 启动项</strong></td><td>类型设为 <code>simple</code>，启动路径指向 <code>/usr/local/bin/mihomo -d /etc/mihomo</code></td><td>指定工作目录为 <code>/etc/mihomo</code>，便于自动加载配置与数据库</td></tr><tr><td><strong>Service 守护策略</strong></td><td>失败自动重启（<code>Restart=on-failure</code>），间隔设为 <code>5s</code></td><td>遇到异常退出时在 5 秒后自动拉起恢复</td></tr><tr><td><strong>Service 权限集</strong></td><td>为 <code>CapabilityBoundingSet</code> 与 <code>AmbientCapabilities</code> 赋予网络管理、低端口绑定与原始套接字权限</td><td>使守护进程有权限创建 TUN 虚拟网卡并监听特权端口</td></tr><tr><td><strong>Install 区块</strong></td><td>安装目标设为多用户模式（<code>multi-user.target</code>）</td><td>支持通过 Systemd 配置系统开机自启</td></tr></tbody></table></div>
+<ol><li><strong>启动并验证状态</strong>：保存服务文件后，通过 <code>systemctl</code> 重新加载配置、启用开机自启并立即启动 <strong>mihomo</strong>，接着检查服务状态与运行日志确认无报错。随后在局域网电脑浏览器访问 <code>http://设备IP:9090/ui</code>，输入设定的密码即可打开控制面板。</li></ol>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>启用 TUN 后宿主机 SSH 断连或局部容器失联</strong>：在服务器环境开启 <code>auto-route: true</code> 时，需确保 <code>tun</code> 配置或路由表中已排除局域网私有网段与 Docker 虚拟网桥网段（如 <code>172.17.0.0/16</code>），否则管理流量与容器通信会被错误路由进虚拟网卡；生产环境建议在 <code>tun</code> 下明确配置 <code>route-exclude-address</code> 放行内网地址段。</li><li><strong><code>systemd-resolved</code> 占用 53 端口导致无法监听 DNS</strong>：Ubuntu 默认启用 <code>systemd-resolved</code> 监听本地 <code>127.0.0.53:53</code>。若希望 Mihomo 直接接管局域网 53 端口，可改让 Mihomo 监听 <code>1053</code> 并用 <code>nftables</code> 转发，或在 <code>/etc/systemd/resolved.conf</code> 中关闭 <code>DNSStubListener</code>。</li><li><strong>配置文件更新与热重载</strong>：修改 <code>/etc/mihomo/config.yaml</code> 后无需粗暴杀进程，可直接通过面板的「重载配置」按钮或调用 RESTful API（<code>PUT http://127.0.0.1:9090/configs</code>）实现无感热更新。同时建议通过 <code>logrotate</code> 或 <code>journald</code> 限制日志体积，避免长期运行占满树莓派 SD 卡空间。更多 Linux 与软路由进阶玩法可访问<a href="../../tutorials/index.html">教程中心</a>或浏览<a href="../../brands/index.html">机场品牌</a>选型指南。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../router-08-apple-tv-console-router-proxy/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">通过软路由实现 Apple TV、PS5、Xbox 与 Switch 全屋无感代理教程</span>
+          </a>
+          <a class="prev-next-card is-next" href="../router-10-router-device-bypass-acl/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">软路由按设备 MAC/IP 控制代理权限：指定设备直连或走专属节点</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=router">查看「路由器与软路由教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-04-openwrt-homeproxy-singbox/index.html">OpenWrt HomeProxy（基于 Sing-box）部署与规则集配置教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">学习如何在官方 OpenWrt 上安装基于 Sing-box 内核的 HomeProxy 插件，并完成 SRS 规则集分流与订阅配置。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 路由器/Linux</span><a href="../router-04-openwrt-homeproxy-singbox/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-05-bypass-gateway-setup/index.html">家庭旁路由（单臂网关）透明代理拓扑与 DHCP 设置完整指南</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详解家庭网络旁路由（单臂网关）的拓扑原理、OpenWrt 静态 IP 配置、关闭 DHCP 或接管主路由网关的实操步骤。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 路由器/Linux</span><a href="../router-05-bypass-gateway-setup/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-06-fake-ip-vs-redir-host/index.html">OpenClash 的 Fake-IP 模式与 Redir-Host 模式怎么选？原理与排障</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">对比 OpenClash 中 Fake-IP（增强）与 Redir-Host 两种核心运行模式的工作原理、切换配置与常见排障方案。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 路由器/Linux</span><a href="../router-06-fake-ip-vs-redir-host/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-07-router-dns-leak-prevention/index.html">软路由透明代理 DNS 防污染与国内/海外分流解析最佳实践</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入讲解软路由透明代理中的 DNS 污染与泄漏成因，提供 Mihomo/Sing-box 国内直连与海外加密分流解析的标准配置方案。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 路由器/Linux</span><a href="../router-07-router-dns-leak-prevention/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">拆解机场节点三段式架构：国内入口、跨境传输与海外落地各起什么作用</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入解析机场节点的国内入口、跨境传输与海外落地三段式链路架构，帮助用户看懂延迟来源、稳定性关键与节点选型逻辑。</p><div class="card-foot"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">电信 CN2 GIA 与 CN2 GT 线路区别详解：去程回程路由与晚高峰表现</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">全面对比中国电信 CN2 GIA 与 CN2 GT 线路在骨干网节点、去程回程路由、国际出口拥塞与晚高峰稳定性上的核心差异。</p><div class="card-foot"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/laddercloud.png" alt="梯子云 Logo" loading="lazy"><div><h3><a href="../../brands/laddercloud/index.html">梯子云 (LadderCloud)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优化中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">优化中转结合专线通道，适合大流量下载与多设备日常共享使用。</p>
+        <div class="card-foot"><strong>¥25 · 125 GB/月</strong><a href="../../brands/laddercloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/dalaocloud.png" alt="大佬云 Logo" loading="lazy"><div><h3><a href="../../brands/dalaocloud/index.html">大佬云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优质骨干中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">18 元起提供 180 GB/月大流量，适合跨境电商、团队办公与高码率视频。</p>
+        <div class="card-foot"><strong>¥18 · 180 GB/月</strong><a href="../../brands/dalaocloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/wavenet.png" alt="浪网 Logo" loading="lazy"><div><h3><a href="../../brands/wavenet/index.html">浪网 (WaveNet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">自研客户端优化线路</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">自研优化线路与高带宽输出，面向高码率 4K 视频与重度网络用户。</p>
+        <div class="card-foot"><strong>¥30 · 150 GB/月</strong><a href="../../brands/wavenet/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

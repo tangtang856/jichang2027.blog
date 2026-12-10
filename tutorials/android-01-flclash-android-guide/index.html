@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Android 安装与配置 FlClash 完整教程：跨平台 Mihomo 首选客户端 - 2027机场节点指南</title>
+  <meta name="description" content="详解 Android 端 FlClash 的下载安装、Mihomo 订阅导入、分流模式切换及 TUN 虚拟网卡开启方法，帮助安卓用户快速上手跨平台代理客户端。">
+  <meta name="keywords" content="Android 安卓教程,Android,Android,FlClash,Mihomo,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/android-01-flclash-android-guide/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Android 安装与配置 FlClash 完整教程：跨平台 Mihomo 首选客户端 - 2027机场节点指南">
+  <meta property="og:description" content="详解 Android 端 FlClash 的下载安装、Mihomo 订阅导入、分流模式切换及 TUN 虚拟网卡开启方法，帮助安卓用户快速上手跨平台代理客户端。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/android-01-flclash-android-guide/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=android">Android 安卓教程</a></li><li><span aria-current="page">Android 安装与配置 FlClash 完整教程：跨平台 Mihomo 首选客户端</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=android" style="font-weight:700;">Android 安卓教程</a>（第 31 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../ios-10-ios-battery-and-ai-routing/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../android-02-clash-meta-android/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=android">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=android" class="pill" style="margin:0;">分类：Android 安卓教程</a>
+            <span class="tag-chip">难度：入门</span>
+            <span class="tag-chip">平台：Android</span>
+          </div>
+          <h1>Android 安装与配置 FlClash 完整教程：跨平台 Mihomo 首选客户端</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">详解 Android 端 FlClash 的下载安装、Mihomo 订阅导入、分流模式切换及 TUN 虚拟网卡开启方法，帮助安卓用户快速上手跨平台代理客户端。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-01 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>随着 Clash for Android 停止维护，许多安卓用户需要一款界面现代、内核持续更新且支持最新协议的替代客户端。基于 Flutter 与 Mihomo（原 Clash.Meta）内核开发的 FlClash 不仅兼顾了桌面与移动端一致的操作体验，还完整支持 VLESS Reality、Hysteria2 等主流传输协议，非常适合作为日常主力工具。</p>
+<h2>前置准备与版本选择</h2>
+<p>在开始配置前，请先确认设备系统为 Android 8.0 及以上，并提前在服务商后台获取可用的 Clash / Mihomo 订阅链接。如果您尚未选定服务商，可先查看 <a href="../../brands/index.html">机场品牌</a> 与 <a href="../../compare/index.html">套餐对比</a> 选择支持 Mihomo 新协议的线路。</p>
+<ul><li><strong>架构匹配</strong>：绝大多数近年发布的安卓手机属于 <code>arm64-v8a</code> 架构；老旧设备或部分安卓平板可选用通用安装包（universal）或 <code>armeabi-v7a</code>。</li><li><strong>权限说明</strong>：首次启动代理时系统会弹出“建立 VPN 连接”授权请求，需点击“确定”放行，否则无法接管系统流量。</li></ul>
+<h2>安装与订阅配置步骤</h2>
+<ol><li><strong>安装安装包</strong>：从官方开源仓库下载对应架构的 <code>.apk</code> 安装包并完成安装；若国产系统提示风险检测，确认文件来源可信后选择继续安装。</li><li><strong>导入订阅配置</strong>：打开 FlClash，进入左侧或底部导航栏的 <strong>配置（Profiles）</strong> 页面，点击右下角 <strong>+</strong> 号，选择 <strong>从 URL 导入</strong>，粘贴您的订阅地址并保存。</li><li><strong>更新与核对节点</strong>：点击配置卡片右侧的刷新图标拉取节点列表，随后切换到 <strong>代理（Proxies）</strong> 页面，确认分组内节点名称与延迟显示正常。</li><li><strong>开启虚拟网卡与连接</strong>：在 <strong>仪表盘（Dashboard）</strong> 中将代理模式设为 <strong>规则（Rule）</strong>，在设置中确认开启 <strong>TUN 模式</strong>（Android 端默认通过系统 VpnService 接管全局或规则流量），最后点击右下角启动按钮开始连接。</li></ol>
+<p>如果您的服务商提供的订阅未开启自动覆写，可以在 FlClash 的 <strong>设置 -&gt; DNS</strong>（或配置覆写菜单）中手动核对以下推荐参数，以减少国内域名解析延迟：</p>
+<div class="table-wrap"><table><thead><tr><th>设置项</th><th>推荐选项 / 填写内容</th><th>作用说明</th></tr></thead><tbody><tr><td><strong>启用 DNS（DNS Enable）</strong></td><td>开启</td><td>由客户端接管域名解析，避免本地 DNS 污染</td></tr><tr><td><strong>增强模式（Enhanced Mode）</strong></td><td><strong>Fake-IP</strong></td><td>加快网页首次打开速度，降低解析延迟</td></tr><tr><td><strong>国内解析服务器（Nameserver）</strong></td><td>阿里 DNS（<code>dns.alidns.com</code>）与腾讯 DNSPod（<code>doh.pub</code>）的 DoH 地址</td><td>保证国内常用网站与 App 直连解析又快又稳</td></tr></tbody></table></div>
+<h2>日常优化与代理模式说明</h2>
+<p>FlClash 内置 <strong>规则（Rule）</strong>、<strong>全局（Global）</strong> 与 <strong>直连（Direct）</strong> 三种出站模式。日常浏览建议保持 <strong>规则模式</strong>，这样国内站点与常用应用会直接走本地宽带，海外流量则交由策略组自动调度。若需查看不同节点实时吞吐与延迟表现，可在仪表盘开启连接监控，配合 <a href="../../tutorials/index.html">教程中心</a> 中的分流指南进一步精简规则集。</p>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>导入订阅提示格式错误</strong>：部分老旧机场仅下发 SS/V2Ray 原始节点链接而未提供 Clash YAML 配置，建议联系客服确认是否支持 Mihomo 订阅转换，或在服务面板复制“Clash 订阅”。</li><li><strong>锁屏一段时间后断流</strong>：国产定制系统容易冻结后台网络进程，请在系统电池管理中关闭 FlClash 的省电限制，并开启应用自启动权限。</li><li><strong>开启后无法访问内网设备</strong>：连接公司内网或家庭 NAS 时，可在 FlClash 的绕过私有网络设置中放行 <code>192.168.0.0/16</code> 与 <code>10.0.0.0/8</code> 网段，避免局域网流量被错误转发。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../ios-10-ios-battery-and-ai-routing/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">iPhone 长期挂代理省电优化与 ChatGPT / Claude App 专属分流设置</span>
+          </a>
+          <a class="prev-next-card is-next" href="../android-02-clash-meta-android/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">Clash Meta for Android（CMFA）导入订阅、选节点与定时更新教程</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=android">查看「Android 安卓教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-05-hiddify-android-guide/index.html">Hiddify Android 端配置教程：极简界面与自动优选节点设置</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详述 Hiddify App 在安卓端的使用教程，包括扫码或链接导入配置、自动优选低延迟节点机制、分流区域选择与常见连接问题排查。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Android</span><a href="../android-05-hiddify-android-guide/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-06-android-per-app-proxy/index.html">Android 分应用代理（黑白名单）配置教程：让网银、外卖与国内 App 强制直连</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详解 Android 代理客户端的分应用代理原理与黑白名单配置方法，帮助手机银行、微信、外卖与政务软件彻底绕过代理直连，避免风控与定位异常。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Android</span><a href="../android-06-android-per-app-proxy/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-07-android-background-keepalive/index.html">国产安卓手机（小米/华为/OPPO/vivo）代理后台防杀与电池白名单教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">解决小米澎湃OS、华为鸿蒙、OPPO ColorOS 与 vivo OriginOS 锁屏后代理软件断流、掉线问题，详解电池白名单与自启动锁后台设置。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · Android</span><a href="../android-07-android-background-keepalive/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../android-08-android-private-dns-setup/index.html">Android 私人 DNS（DoT）与代理客户端 DNS 冲突排查及最佳设置</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">解析 Android 系统自带私人 DNS（DNS-over-TLS）与 Clash、Sing-box 等代理软件的工作机制冲突，给出最佳兼容性设置与防泄漏排查思路。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · Android</span><a href="../android-08-android-private-dns-setup/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">性价比机场</span><h3 style="font-size:0.96rem;"><a href="../../blog/budget-01-under-10rmb-airport-landscape/index.html">10 元以内性价比机场全景解析：低价背后的成本结构与合理预期</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">拆解 10 元以内性价比机场的线路构成、带宽与运维成本，帮预算有限的用户建立稳定预期，避免盲目追求低价踩坑。</p><div class="card-foot"><a href="../../blog/budget-01-under-10rmb-airport-landscape/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">性价比机场</span><h3 style="font-size:0.96rem;"><a href="../../blog/budget-02-cost-per-100gb-calculation/index.html">科学核算「每 100GB 真实成本」：别被高倍率与短有效期套路</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">教你用统一公式换算不同机场套餐的每 100GB 真实单价，识破节点倍率、周期重置与限速条款背后的隐性溢价。</p><div class="card-foot"><a href="../../blog/budget-02-cost-per-100gb-calculation/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/breezenet.jpg" alt="微风网络 Logo" loading="lazy"><div><h3><a href="../../brands/breezenet/index.html">微风网络 (Breezenet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL / IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">入门价格亲民且流量配额充沛，适合新手入门、日常高清流媒体与 AI 工具使用。</p>
+        <div class="card-foot"><strong>¥8 · 200 GB/月</strong><a href="../../brands/breezenet/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flycat.png" alt="飞猫云 Logo" loading="lazy"><div><h3><a href="../../brands/flycat/index.html">飞猫云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IEPL / IPLC / 优质中转</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">7 元档位提供 150 GB/月流量，兼具性价比与多线中转/专线调度。</p>
+        <div class="card-foot"><strong>¥7 · 150 GB/月</strong><a href="../../brands/flycat/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flyv.png" alt="飞V Logo" loading="lazy"><div><h3><a href="../../brands/flyv/index.html">飞V</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优化线路</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">4.9 元起提供 100 GB/月流量，试错成本极低，适合入门或作为备用订阅。</p>
+        <div class="card-foot"><strong>¥4.9 · 100 GB/月</strong><a href="../../brands/flyv/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

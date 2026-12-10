@@ -1,0 +1,54 @@
+---
+title: "macOS Docker Desktop 与 OrbStack 配置镜像拉取代理详细教程"
+description: "详细介绍如何在 macOS 上为 Docker Desktop 和 OrbStack 配置 HTTP/HTTPS 代理，解决 docker pull 与容器内部构建联网超时问题。"
+categorySlug: "macos"
+categoryLabel: "macOS 客户端教程"
+difficulty: "进阶"
+platform: "macOS"
+publishedAt: 2026-11-10
+updatedAt: 2026-12-10
+tags: ["macOS", "Docker", "OrbStack"]
+featured: false
+---
+
+对于在 Mac 上进行后端或 AI 开发的工程师而言，执行 `docker pull` 或 `docker build` 拉取 Docker Hub、GHCR 等海外镜像时经常遭遇连接超时。由于容器引擎运行在独立虚拟化层中，即使你在终端里配置了 `http_proxy`，Docker 守护进程默认也无法直接连通宿主机的 `127.0.0.1`。下面分别介绍 Docker Desktop 与轻量替代方案 OrbStack 的正确配置方式。
+
+## 一、准备工作与客户端设置
+
+在配置容器代理前，必须完成以下关键前置操作：
+
+- 在你的 macOS 代理客户端（如 Clash Verge Rev、Mihomo Party、Surge）中，开启 **「允许局域网连接（Allow LAN）」**。
+  - **原因**：Docker 容器与虚拟机需要通过宿主机的局域网桥接地址或特殊域名访问代理端口，仅监听 `127.0.0.1` 会被拒绝连接。
+- 确认代理端口（本文以常见的混合端口 `7897` 为例，请替换为你的实际端口）。
+
+## 二、Docker Desktop 与 OrbStack 配置步骤
+
+### 方案 A：Docker Desktop 图形化配置
+
+1. 打开 Docker Desktop，点击右上角的 **齿轮图标（Settings）**。
+2. 在左侧菜单选择 **「Resources -> Proxies」**。
+3. 打开 **「Manual proxy configuration」** 开关。
+4. 在 `Web Server (HTTP)` 和 `Secure Web Server (HTTPS)` 中均填入：
+   - `http://host.docker.internal:7897`（或 `http://127.0.0.1:7897`，Docker Desktop 会自动映射到宿主机）。
+5. 在 `Bypass proxy settings for these hosts & domains` 中保留默认排除项：`localhost,127.0.0.1,*.local`。
+6. 点击右下角 **「Apply & restart」** 重启引擎后即可测试拉取镜像。
+
+### 方案 B：OrbStack 配置方式
+
+OrbStack 相比 Docker Desktop 更加轻量，且对网络代理的兼容性极佳：
+
+1. 如果你在代理客户端开启了 **TUN 虚拟网卡模式**，OrbStack 通常无需任何额外设置即可直接透明拉取海外镜像。
+2. 若未开启 TUN 模式、仅开启了系统代理，只需确保客户端开启了「允许局域网连接」，OrbStack 会自动读取 macOS 系统代理设置，或进入 **「OrbStack Settings -> Network」** 确认「Use macOS system proxy」已勾选。
+3. 如需在镜像构建（`docker build`）阶段让容器内部执行的软件源或包管理器安装也走代理，不要填入 `127.0.0.1`，而是在构建命令中通过构建参数（`--build-arg`）显式注入宿主机内部映射域名，参数配置参考下表：
+
+| 构建参数名 | 推荐填入地址（以端口 `7897` 为例） | 作用说明 |
+| :--- | :--- | :--- |
+| **HTTP_PROXY** | `http://host.docker.internal:7897` | 供容器构建阶段的普通 HTTP 请求经由宿主机代理转发 |
+| **HTTPS_PROXY** | `http://host.docker.internal:7897` | 供容器内部拉取加密 HTTPS 依赖包或海外软件源使用 |
+
+## 三、常见问题与避坑提示
+
+- **构建或拉取时报错拒绝连接**：这是容器配置中最常见的错误，通常是因为容器虚拟网络内部把本地回环地址识别为了容器本身，而不是宿主机。请务必改用宿主机内部映射域名，并反复核对桌面代理客户端中的「允许局域网连接」开关是否已经真正打开且端口一致。
+- **拉取大型镜像耗尽机场月流量**：部分深度学习框架或完整系统基础镜像体积动辄数个吉字节，直接通过高速节点拉取会迅速消耗套餐流量额度。建议结合规则分流，对于公开通用镜像优先尝试国内合规加速源，仅在拉取海外私有仓库或执行海外源包安装时开启容器代理；如需挑选高性价比大流量开发套餐，可参考[套餐对比](/compare/)与[机场品牌](/brands/)。
+- **配置生效后容器内依然无法解析镜像域名**：这多半是容器守护进程在修改代理设置前缓存了异常的域名解析结果。建议完整重启容器引擎服务，或直接开启桌面代理客户端的虚拟网卡模式，让底层网络接口统一接管虚拟化层全部流量，避免逐个工具配置参数带来的遗漏（虚拟网卡的详细接管原理可查阅[教程中心](/tutorials/)的相关文章）。
+- **多个客户端同时运行导致镜像源冲突**：若此前曾修改过引擎配置里的镜像加速地址字段，请先清理失效的国内加速地址，防止引擎优先请求不可用镜像站而陷入长等待超时。

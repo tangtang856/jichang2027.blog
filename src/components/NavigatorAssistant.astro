@@ -1,0 +1,71 @@
+<aside
+  id="navigator-assistant"
+  class="fixed bottom-4 right-4 z-40 max-w-[300px]"
+  aria-label="领航员助手"
+>
+  <div id="assistant-panel" class="glass-strong rounded-2xl p-4 shadow-xl mb-2 text-sm hidden">
+    <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-sky-300/30">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white text-xs font-bold flex items-center justify-center">
+          航
+        </span>
+        <strong class="text-main">星港领航员助手</strong>
+      </div>
+      <button id="assistant-close" type="button" aria-label="收起领航员助手" class="text-xs text-muted hover:text-main cursor-pointer">
+        收起 ✕
+      </button>
+    </div>
+    <p class="text-xs text-sub mb-3 leading-relaxed">
+      欢迎来到 2027机场节点指南！你可以按以下快速航线定位合适方案：
+    </p>
+    <ul class="grid gap-1.5 text-xs">
+      <li><a href="/brands/" class="block px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20">✦ 浏览 15 家机场品牌档案</a></li>
+      <li><a href="/compare/" class="block px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20">✦ 筛选套餐价格与周期对比</a></li>
+      <li><a href="/topics/" class="block px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20">✦ 查看 9 大核心专题导航</a></li>
+      <li><a href="/disclosure/" class="block px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20">✦ 阅读推广声明与收录原则</a></li>
+    </ul>
+  </div>
+
+  <button
+    id="assistant-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="assistant-panel"
+    class="navigator-float ml-auto flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-sky-500 to-blue-700 text-white text-xs font-bold shadow-lg border border-sky-200/50 hover:brightness-110 transition cursor-pointer"
+  >
+    <span>✦</span>
+    <span>领航员助手</span>
+  </button>
+</aside>
+
+<script is:inline>
+  (function () {
+    var toggle = document.getElementById('assistant-toggle');
+    var closeBtn = document.getElementById('assistant-close');
+    var panel = document.getElementById('assistant-panel');
+    if (!toggle || !panel) return;
+
+    function setOpen(open) {
+      panel.classList.toggle('hidden', !open);
+      toggle.setAttribute('aria-expanded', String(open));
+      try {
+        localStorage.setItem('jichang2027-assistant', open ? 'open' : 'closed');
+      } catch (e) {}
+    }
+
+    try {
+      if (localStorage.getItem('jichang2027-assistant') === 'open') {
+        setOpen(true);
+      }
+    } catch (e) {}
+
+    toggle.addEventListener('click', function () {
+      setOpen(panel.classList.contains('hidden'));
+    });
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        setOpen(false);
+      });
+    }
+  })();
+</script>

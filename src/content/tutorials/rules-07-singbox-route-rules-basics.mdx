@@ -1,0 +1,64 @@
+---
+title: "Sing-box 路由规则（route.rules 与 rule_set）编写与迁移指南"
+description: "梳理 Clash/Mihomo 用户向 Sing-box 迁移时的核心差异，详解 JSON 结构下的 route.rules、rule_set 二进制 SRS 规则与嗅探分流配置。"
+categorySlug: "rules"
+categoryLabel: "分流规则与配置进阶"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-23
+updatedAt: 2026-12-10
+tags: ["分流规则", "Sing-box", "SRS规则"]
+featured: false
+---
+
+近年来，越来越多用户开始在软路由、Android（SFA）及 iOS（SFI）端转向内存占用更低、并发架构更现代的 Sing-box 内核。但从 Clash 迁移过来时，很多人面对纯 JSON 格式的 `route` 模块会感到无从下手：原来的 `RULE-SET` 怎么写？`MATCH` 兜底跑去哪了？事实上，Sing-box 的路由引擎逻辑非常严谨，只要理清 `route.rules` 与 `rule_set` 的对应关系，就能迅速完成配置迁移。
+
+## 准备工作
+
+- 确认使用的 Sing-box 内核版本在 `1.10.0` 以上（注意：1.8.0 起官方正式废弃传统 `geosite/geoip` 数据库，全面转向高效率的 `.srs` 二进制规则集）。
+- 准备一台支持 JSON 校验的编辑器，因为 JSON 对尾随逗号与双引号要求极其严格。
+- 若尚未准备好支持 Sing-box 订阅或通用线路的服务商，可先参考[机场品牌](/brands/)与[套餐对比](/compare/)挑选兼容多内核协议的机场。
+
+## Clash 与 Sing-box 核心字段映射表
+
+| Clash / Mihomo 概念 | Sing-box 对应配置位置 | 核心差异说明 |
+| :--- | :--- | :--- |
+| `rule-providers` | `route.rule_set` | 统一采用 `.srs` 二进制或 `.json` 源码格式 |
+| `MATCH,Proxy` | `route.final: "Proxy"` | 兜底出口不再写进规则数组末尾，而是独立字段 |
+| `DIRECT` / `REJECT` | `outbound: "direct"` / `"block"` | 新版更推荐配合 `action: "reject"` 或 `sniff` 动作 |
+| `DOMAIN-SUFFIX` | `domain_suffix: [...]` | 支持数组形式，多条同类域名可合并到一条规则内 |
+
+## 编写与迁移步骤
+
+1. **在 `route.rule_set` 中定义远程 SRS 规则集**
+
+Sing-box 不再把成千上万条规则塞进主文件，而是通过 `rule_set` 数组下载轻量的 `.srs` 二进制文件。在 `route` 模块下添加 `geosite-cn` 与 `geoip-cn` 两项远程规则集时，请按以下字段对照填写：
+
+| 配置字段 | 国内域名集（geosite-cn） | 国内 IP 集（geoip-cn） | 参数说明 |
+| :--- | :--- | :--- | :--- |
+| **tag（规则标签）** | `geosite-cn` | `geoip-cn` | 自定义名称，供后续路由与 DNS 规则引用 |
+| **type（来源类型）** | `remote` | `remote` | 指定从远程链接自动拉取规则 |
+| **format（文件格式）** | `binary` | `binary` | 对应高性能 `.srs` 二进制规则格式 |
+| **url（规则链接）** | SagerNet 的 `geosite-cn.srs` | SagerNet 的 `geoip-cn.srs` | 填写官方或镜像仓库的规则集原始链接 |
+| **download_detour（下载出口）** | `Proxy` | `Proxy` | 指定通过代理出站拉取，防止 GitHub 直连超时 |
+
+2. **配置 `route.rules` 与流量嗅探（Sniff）**
+
+Sing-box 从 1.11 版本开始将协议嗅探（`sniff`）和 DNS 劫持（`hijack-dns`）直接集成到了 `route.rules` 的 `action` 动作中。建议严格按以下自上而下的顺序依次编排规则对象，并设置最终兜底出口：
+
+- **第一步（协议嗅探）**：在规则数组第一条填入仅包含 `action` 为 **sniff** 的规则，用于提前识别 HTTP/TLS/QUIC 流量中的真实域名。
+- **第二步（DNS 劫持）**：第二条设置匹配 `protocol` 为 **dns**、且 `action` 为 **hijack-dns**，将发往内核的 DNS 查询交由内置 DNS 模块处理。
+- **第三步（私有地址放行）**：添加一条规则设置 `ip_is_private` 为 **true**，出站（`outbound`）指向 **direct**，确保局域网设备访问直连。
+- **第四步（自定义应用或 AI 域名）**：利用 `domain_suffix` 数组一次性填入 `openai.com`、`claude.ai` 等域名，出站指向专属的 **AI-Node**。
+- **第五步（引用国内规则集）**：在 `rule_set` 数组中同时填入 `geosite-cn` 与 `geoip-cn`，出站指向 **direct**。
+- **第六步（配置全局兜底）**：在与 `rules` 同级的 `route` 下设置 `final` 字段为 **Proxy**，接管所有未命中的海外流量。
+
+3. **配置 `dns.rules` 与出站策略的协同**
+
+在 Sing-box 中，路由分流与 DNS 解析紧密耦合。如果仅仅配置了 `geosite-cn` 走直连，却没有同步配置 DNS 规则，所有国内域名依然会先发往境外 DNS 解析出海外 CDN 地址。建议在 `dns.rules` 中同样引用 `geosite-cn` 规则集，确保国内域名由国内加密 DNS 解析，海外域名再交给代理出口处理。
+
+## 常见问题与避坑提示
+
+- **JSON 末尾多出逗号导致配置无法加载**：JSON 语法不允许数组或对象的最后一项带有逗号（trailing comma）。每次修改完，建议用在线校验工具或 VS Code 检查波浪线报错，也可先在终端运行 `sing-box check -c config.json` 验证语法完整性。
+- **混淆了 `outbound` 大小写导致路由失败**：Clash 习惯写大写的 `DIRECT` 和 `REJECT`，而 Sing-box 中出站节点的 `tag` 严格区分大小写（通常约定为小写的 `"direct"`、`"block"` 或新版 `"action": "reject"`）。编写规则时必须与 `outbounds` 中定义的 `tag` 一字不差。
+- **国内请求未走直连导致延迟偏高**：除了检查 `dns.rules` 是否同步引用 `geosite-cn` 并指向国内 DNS 外，还需注意 `route.auto_detect_interface` 或默认出站接口是否正确配置，避免直连流量在多网卡或软路由环境下出现回环。更多排错思路可查看[教程中心](/tutorials/)与[文章中心](/blog/)。

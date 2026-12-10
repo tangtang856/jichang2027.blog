@@ -1,0 +1,48 @@
+---
+title: "Android 私人 DNS（DoT）与代理客户端 DNS 冲突排查及最佳设置"
+description: "解析 Android 系统自带私人 DNS（DNS-over-TLS）与 Clash、Sing-box 等代理软件的工作机制冲突，给出最佳兼容性设置与防泄漏排查思路。"
+categorySlug: "android"
+categoryLabel: "Android 安卓教程"
+difficulty: "进阶"
+platform: "Android"
+publishedAt: 2026-11-08
+updatedAt: 2026-12-10
+tags: ["Android", "私人DNS", "DNS冲突"]
+featured: false
+---
+
+从 Android 9 开始，系统网络设置中内置了“私人 DNS（Private DNS）”功能，支持通过 DoT（DNS-over-TLS，853 端口）加密查询域名。然而在开启代理客户端后，不少用户会发现网页打不开、机场规则分流全部失效，甚至连国内网站也加载缓慢——这十有八九是系统的私人 DNS 与代理客户端内部的 DNS 接管机制发生了冲突。
+
+## 为什么私人 DNS 会与代理客户端冲突
+
+以 Mihomo（FlClash / CMFA）或 Sing-box（NekoBox / Hiddify）为例，它们之所以能精准判断一个域名该走直连还是代理，靠的是在本地 TUN 虚拟网卡中拦截常规 53 端口的 DNS 请求，并为其返回 Fake-IP 或分流解析结果。
+
+当手机开启了系统 **私人 DNS** 后，Android 系统会绕过普通 53 端口，直接向您指定的 DoT 服务器（例如 `dns.alidns.com` 或 `dns.google`）发起 TCP 853 加密查询：
+1. **Fake-IP 模式失效**：代理客户端看不见明文域名，只能看到目标 IP，导致基于域名的分流规则（如 `GEOSITE`）无法命中。
+2. **死循环或超时**：如果填写的境外 DoT 服务器（如 `1dot1dot1dot1.cloudflare-dns.com`）在国内直连不通，而系统又必须在代理建立前完成域名解析，整个网络就会陷入无法握手的假死状态。
+
+## 冲突排查与最佳配置步骤
+
+1. **检查当前私人 DNS 状态**：打开手机 **设置 -> 网络和互联网（或“连接与共享”）-> 私人 DNS**。
+2. **切换为“关闭”或按需管理**：如果您长期开启 Clash、v2rayNG 等代理客户端，**最佳实践是将系统私人 DNS 设为“关闭”**，把加密 DNS 解析的职责统一交给代理客户端内部的 DoH/DoT 模块处理。
+3. **验证客户端内部 DNS 接管**：打开 FlClash / CMFA / NekoBox，确认设置中的 **DNS 劫持（DNS Hijack）** 或 **启用 DNS** 处于打开状态，并确保国内上游配置为阿里/腾讯 DoH，境外上游配置为 Cloudflare/Google DoH。
+4. **仅在直连时使用自动模式**：如果您平时很少开代理、仅在外出连接公共 Wi-Fi 时希望防劫持，可将系统私人 DNS 设为 **自动**（而非强制指定固定主机名），这样在启动 VPN 代理时兼容性更好。
+
+对于使用 Mihomo 内核的客户端（如 FlClash、CMFA），建议在客户端的 **DNS 设置 / 覆写** 页面中按以下对照表配置内外分流，既能享受加密解析，又彻底避免与系统私人 DNS 冲突：
+
+| DNS 设置项 | 推荐填写 / 选项 | 作用说明 |
+| --- | --- | --- |
+| **启用 DNS & 增强模式** | 开启，模式选 **Fake-IP** | 让客户端接管全部解析请求并加速规则匹配 |
+| **默认基础 DNS（Default Nameserver）** | `223.5.5.5` | 仅用于解析下方 DoH 服务器域名本身，防止首次启动卡死 |
+| **国内解析上游（Nameserver）** | 阿里 DoH（`dns.alidns.com`）与腾讯 DoH（`doh.pub`） | 负责中国大陆网站域名解析，确保本地直连速度 |
+| **境外兜底上游（Fallback）** | Cloudflare（`1.1.1.1`）与 Google（`dns.google`）DoH | 负责海外站点与受污染域名的加密解析，防止 DNS 泄漏 |
+
+## 验证 DNS 是否泄漏或走错路线
+
+关闭系统私人 DNS 并重启代理后，可在手机浏览器访问 DNS 泄漏测试网站（如 `ipleak.net` 或 `browserleaks.com/dns`）。正常情况下，测试结果应只显示节点所在地区或上游境外公共 DNS，而不会出现本地运营商 ISP 地址；同时访问国内测速站应依然走本地直连出口。关于更多底层协议差异，可阅读 [文章中心](/blog/) 的技术专题。
+
+## 常见问题与避坑提示
+
+- **关闭私人 DNS 后“自动”和“关闭”有什么区别**：部分国内定制 ROM 在“自动”模式下只要检测到路由器下发了 DoT 提示仍会走加密通道，因此只要配合代理软件使用，明确选 **关闭** 最稳妥。
+- **使用广告拦截私人 DNS（如 AdGuard DNS）怎么办**：切勿在系统级同时开 AdGuard DoT 与代理软件；建议改用代理客户端内置的去广告规则集（Rule Provider），实现广告过滤与代理分流二合一。
+- **连接校园网/公司 Wi-Fi 弹窗认证打不开**：开启了私人 DNS 或代理后容易拦截认证页面域名，登录内网 Portal 前请先暂时关闭代理和私人 DNS。

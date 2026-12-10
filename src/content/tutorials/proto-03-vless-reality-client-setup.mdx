@@ -1,0 +1,50 @@
+---
+title: "VLESS + Reality 客户端配置要点：uTLS 指纹、Flow 与 ShortID 检查"
+description: "手把手讲解 VLESS + Reality 协议客户端配置关键项，重点核对 uTLS 指纹、xtls-rprx-vision 流控及 PublicKey 与 ShortID 匹配规则。"
+categorySlug: "protocols"
+categoryLabel: "协议原理与客户端调优"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-03
+updatedAt: 2026-12-10
+tags: ["代理协议", "VLESS", "Reality"]
+featured: false
+---
+
+VLESS 搭配 Reality 传输方案省去了自备域名与申请 TLS 证书的繁琐流程，通过借用真实目标站点的 TLS 指纹实现高强度抗探测能力。但在客户端配置实践中，只要 `flow`、`uTLS` 指纹或 `short-id` 任意一项填写偏差，就会出现握手卡死或流量零字节的问题。本文带您逐项核对关键配置细节。
+
+## 前置条件与必备信息
+
+在客户端录入或修改 VLESS + Reality 节点前，请确认手头已具备以下参数：
+
+1. 客户端内核已更新至较新的 Xray-core、sing-box 或 Mihomo 版本，旧版 Clash 内核无法识别 `reality-opts` 字段。
+2. 服务端下发的完整参数组：UUID、服务器 IP 与端口、目标伪装域名（`servername` / SNI）、公钥（`public-key`）以及 `short-id`。
+3. 如需筛选已适配 Reality 节点的线路，可先在[套餐对比](/compare/)中查看支持情况。
+
+## 客户端核心配置流程
+
+在客户端中手动添加或检查 VLESS + Reality 节点时，请按照以下操作步骤与参数对照表逐项核对：
+
+| 节点参数项 | 填写规范与示例 | 常见错误提醒 |
+| :--- | :--- | :--- |
+| **协议与传输方式** | 协议选 **VLESS**，底层传输选 **TCP**，并启用 **TLS / Reality** | 必须开启 UDP 转发以支持语音与 DNS |
+| **UUID（用户 ID）** | 填入服务端分配的标准 32 位连字符 UUID | 不可遗漏连字符或混入首尾空格 |
+| **流控（Flow）** | 选择 **xtls-rprx-vision** | 仅 TCP 直连传输可用，嵌套 WS/gRPC 时需留空 |
+| **SNI（伪装域名）** | 填入目标伪装站点域名（如 `learn.microsoft.com`） | 目标站点须支持 TLS 1.3 与 H2 |
+| **uTLS 指纹（Fingerprint）** | 显式选择 **chrome**、**firefox** 或 **safari** | 不可留空，否则易回落为默认 Go 指纹被拦截 |
+| **公钥（Public Key）** | 填入服务端生成的 Reality **公钥** | 切勿误填服务端私钥（Private Key） |
+| **Short ID** | 填入 0 至 16 位十六进制字符（如 `1a2b3c4d`） | 须与服务端白名单完全一致，建议统一小写 |
+
+1. **强制指定客户端指纹**：Reality 协议依赖模拟真实浏览器握手特征，客户端的 uTLS 指纹下拉框必须显式选中 `chrome` 等主流浏览器，切勿保持“无”或留空。
+2. **核对 Vision 流控适用范围**：当服务端启用 Vision 流控时，客户端需同步选定 `xtls-rprx-vision`；若底层传输改为了 WebSocket 或 gRPC，则必须将流控改回空值。
+3. **仔细校验公钥与 ShortID**：确认粘贴的公钥与 `short-id` 未被订阅转换工具截断或丢失，两者任意一字符偏差都会导致握手直接失败。
+
+## 验证连通性与细节检查
+
+配置保存后，建议先开启客户端的 `Debug` 或 `Info` 级别日志，测试访问一次目标网页。若日志中出现正常 TCP 转发记录且无 `tls: failed to verify` 或 `reality verification failed` 报错，即说明握手已成功建立。若需排查指纹伪装的深入细节，也可参阅[教程中心](/tutorials/)的 uTLS 专题文章。
+
+## 常见问题与避坑提示
+
+- **伪装域名（SNI）选择不当导致连不上**：Reality 要求伪装目标站点必须支持 TLSv1.3 与 H2，且与服务器网络可达。若服务端选用了境内被阻断或不支持 TLS 1.3 的域名，客户端将无法完成校验。
+- **`short-id` 留空报错**：虽然协议规范允许服务端配置空 ShortID，但多数机场与面板出于防扫需求会强制要求非空 `short-id`，导入后务必确认订阅转换工具未将该字段过滤丢弃。
+- **同时开启 Mux 多路复用冲突**：使用 `xtls-rprx-vision` 流控时，切勿再额外叠加客户端 Mux 多路复用，Vision 本身已包含内部流控优化，重复叠加反而会导致断流或吞吐骤降。

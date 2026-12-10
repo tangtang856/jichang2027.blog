@@ -1,0 +1,19 @@
+---
+import TopicPageView from '../../components/TopicPageView.astro';
+---
+
+<TopicPageView
+  topicSlug="airport-nodes"
+  title="机场节点解析：入口、出口、中转与线路标签说明 - 2027机场节点指南"
+  h1="机场节点"
+  description="系统拆解机场节点的国内入口、跨境中转、落地出口及 IEPL、IPLC、BGP 线路标签含义。"
+  canonicalPath="/airport-nodes/"
+  intro="一条完整的机场节点链路通常由「国内入口」「跨境传输」和「海外落地出口」三段组成。看懂这三段结构，就能快速识别宣传水分。"
+  highlights={[
+    { title: '国内入口与 BGP 多线', body: '负责承接电信、联通、移动宽带的本地接入，多线 BGP 入口可减少跨网丢包。' },
+    { title: '跨境中转与专线', body: '公网隧道成本较低但易受高峰期影响；IPLC/IEPL 走私有专线通道，稳定性更高。' },
+    { title: '海外落地出口', body: '决定最终访问目标网站时的 IP 归属地与流媒体/AI 服务解锁能力。' },
+  ]}
+  brandSlugs={['breezenet', 'twilight', 'civet']}
+  relatedTopicHrefs={['/nodes/', '/premium/', '/high-end/']}
+/>

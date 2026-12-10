@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenWrt 新一代 Mihomo 插件（Nikki）轻量透明代理配置指南 - 2027机场节点指南</title>
+  <meta name="description" content="介绍如何在 OpenWrt 23.05/24.10 上安装与配置 Nikki（原 MihomoTProxy），打造基于 nftables 的轻量级透明代理。">
+  <meta name="keywords" content="路由器与软路由教程,路由器/Linux,软路由,Nikki,Mihomo,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/router-03-openwrt-nikki-mihomo/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="OpenWrt 新一代 Mihomo 插件（Nikki）轻量透明代理配置指南 - 2027机场节点指南">
+  <meta property="og:description" content="介绍如何在 OpenWrt 23.05/24.10 上安装与配置 Nikki（原 MihomoTProxy），打造基于 nftables 的轻量级透明代理。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/router-03-openwrt-nikki-mihomo/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=router">路由器与软路由教程</a></li><li><span aria-current="page">OpenWrt 新一代 Mihomo 插件（Nikki）轻量透明代理配置指南</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=router" style="font-weight:700;">路由器与软路由教程</a>（第 43 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../router-02-openwrt-passwall-guide/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../router-04-openwrt-homeproxy-singbox/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=router">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=router" class="pill" style="margin:0;">分类：路由器与软路由教程</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：路由器/Linux</span>
+          </div>
+          <h1>OpenWrt 新一代 Mihomo 插件（Nikki）轻量透明代理配置指南</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">介绍如何在 OpenWrt 23.05/24.10 上安装与配置 Nikki（原 MihomoTProxy），打造基于 nftables 的轻量级透明代理。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-08 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>随着 OpenWrt 全面转向基于 <code>nftables</code> 的 <code>firewall4</code> 架构，传统依赖 <code>iptables</code> 兼容层的代理插件在部分新固件上容易出现规则冗余或性能损耗。<strong>Nikki</strong>（前身为 MihomoTProxy）是专为现代 OpenWrt 设计的轻量级 Mihomo 透明代理插件，原生支持 <code>tproxy</code> 与 <code>tun</code> 模式且配置结构极为精简。本文介绍如何从零部署 Nikki。</p>
+<h2>准备工作与环境要求</h2>
+<p>在安装 Nikki 之前，请核对以下环境条件：</p>
+<ul><li>OpenWrt 版本需为 <strong>23.05 或 24.10+</strong>，确保底层使用 <code>firewall4</code>（<code>nftables</code>）。老旧的 21.02 及更早基于 <code>iptables</code> 的固件不适用。</li><li>确认路由器架构（常见为 <code>x86_64</code>、<code>aarch64_generic</code> 等），并在 SSH 中执行 <code>ubus call system board</code> 确认系统版本与包管理器（24.10 为 <code>opkg</code>，Snapshot/新版可能为 <code>apk</code>）。</li><li>准备一个支持 Mihomo/Clash Meta 格式的机场订阅地址，可结合<a href="../../compare/index.html">套餐对比</a>挑选延迟和协议适配度较好的方案。</li></ul>
+<h2>安装 Nikki 与内核包</h2>
+<p>Nikki 将主程序、LuCI 界面和 Mihomo 内核拆分为了独立安装包，部署逻辑非常清晰。</p>
+<ol><li><strong>下载安装包</strong>：前往 Nikki 官方 GitHub Releases 页面，下载对应 OpenWrt 版本与 CPU 架构的压缩包，内部通常包含 <code>mihomo</code>（或 <code>nikki</code> 内核）、<code>nikki</code> 主脚本包及 <code>luci-app-nikki</code> 界面包（及中文语言包）。</li><li><strong>上传并安装安装包</strong>：将上述安装包上传至路由器后，在 LuCI 后台进入「系统 -&gt; 软件包」，先点击「更新列表」同步软件源索引，再通过「上传软件包」依次安装 <strong>nikki</strong> 主包、<strong>luci-app-nikki</strong> 界面包以及 <strong>luci-i18n-nikki-zh-cn</strong> 中文语言包（如习惯 SSH 操作，也可按主程序、界面、语言包的顺序调用 <code>opkg</code> 或 <code>apk</code> 完成安装）。</li><li><strong>验证内核与服务状态</strong>：安装完成后刷新 LuCI 后台，在「服务 -&gt; Nikki」即可看到控制面板。若固件自带了其他代理插件，务必提前将其停止并禁用开机自启，避免占用 7890/7893 等默认端口或劫持 <code>nftables</code> 链。</li></ol>
+<h2>核心配置与 Mixin 覆写</h2>
+<p>Nikki 最大的特点是不去魔改你的完整订阅文件，而是通过 <strong>Mixin（混入）</strong> 或直接编辑运行参数，把透明代理必需的 <code>tproxy-port</code>、DNS 劫持与分流参数合并进 Mihomo 配置。</p>
+<ol><li><strong>导入配置订阅</strong>：进入「Nikki -&gt; 配置订阅」，新建一条订阅并填入机场提供的 Clash 订阅链接。建议将「User-Agent」保持为 <code>clash.meta</code> 或 <code>mihomo</code>，以确保机场下发包含 Hysteria2、VLESS Reality 等新协议的节点。</li><li><strong>选择透明代理模式</strong>：进入「基本设置 -&gt; 代理设置」，在「TCP/UDP 模式」中，大多数物理网口充足的路由器推荐选择 <strong>TProxy 模式</strong>，转发效率高且不额外创建虚拟网卡；若设备运行在 Docker 或特殊桥接环境下遇到 TProxy 异常，可切换为 <strong>TUN 模式</strong>。</li><li><strong>配置 Mixin 关键项</strong>：在「混入设置」中确认勾选开启「DNS 覆写」与「规则覆写」，并按以下推荐参数在对应的表单项中完成填写：</li></ol>
+<div class="table-wrap"><table><thead><tr><th>设置项</th><th>推荐填写值</th><th>作用说明</th></tr></thead><tbody><tr><td><strong>DNS 开关</strong></td><td>启用</td><td>由 Mihomo 内核统一接管 DNS 解析，避开本地污染</td></tr><tr><td><strong>增强模式</strong></td><td><strong>Fake-IP（假 IP 模式）</strong></td><td>优先下发保留段假 IP，大幅加快海外网站首包建连</td></tr><tr><td><strong>Fake-IP 地址段</strong></td><td><code>198.18.0.1/16</code></td><td>内核用于映射海外域名的私有保留 IP 地址池</td></tr><tr><td><strong>默认域名服务器</strong></td><td>阿里 DoH（<code>https://dns.alidns.com/dns-query</code>）</td><td>保障日常基础域名与加密上游的高速稳定解析</td></tr><tr><td><strong>代理节点域名服务器</strong></td><td>阿里 DoH（<code>https://dns.alidns.com/dns-query</code>）</td><td>专门解析机场节点域名自身，防止连接前产生解析死锁</td></tr></tbody></table></div>
+<ol><li><strong>开启服务并进入面板</strong>：勾选「启用」并点击「保存并应用」。状态栏显示「运行中」后，点击面板入口进入 MetaCubeXD，即可测速并切换节点。</li></ol>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>安装时提示缺少 <code>kmod-nft-tproxy</code></strong>：这是系统缺少 <code>nftables</code> 的 TProxy 内核模块所致。请先执行 <code>opkg install kmod-nft-tproxy kmod-nft-socket</code>；若官方源内核版本与当前固件不一致导致无法安装，可在 Nikki 中改用 <code>TUN</code> 模式（需 <code>kmod-tun</code>）。</li><li><strong>开启后局域网设备无法互访或 NAS 断连</strong>：检查「访问控制 -&gt; 绕过列表」中是否保留了 <code>192.168.0.0/16</code>、<code>10.0.0.0/8</code> 等局域网私有网段直连，并确认开启了「绕过中国大陆 IP」。</li><li><strong>订阅更新失败</strong>：如果机场订阅域名本身在墙外，请在「订阅设置」中勾选「通过代理更新」，或先手动导入一份初始配置文件让内核跑起来后再触发远程更新。更多路由器对比可参考<a href="../../blog/index.html">文章中心</a>。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../router-02-openwrt-passwall-guide/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">OpenWrt PassWall / PassWall2 安装与分流配置基础教程</span>
+          </a>
+          <a class="prev-next-card is-next" href="../router-04-openwrt-homeproxy-singbox/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">OpenWrt HomeProxy（基于 Sing-box）部署与规则集配置教程</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=router">查看「路由器与软路由教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-08-apple-tv-console-router-proxy/index.html">通过软路由实现 Apple TV、PS5、Xbox 与 Switch 全屋无感代理教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">无需修改主机复杂设置，利用 OpenWrt 软路由为 Apple TV、PS5、Xbox 和 Nintendo Switch 提供流媒体解锁与低延迟游戏联机代理。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 路由器/Linux</span><a href="../router-08-apple-tv-console-router-proxy/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-09-linux-server-mihomo-systemd/index.html">Linux 服务器/树莓派部署 Mihomo + Systemd 守护进程与面板管理</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">面向服务器与单板机用户，介绍如何在 Ubuntu/Debian/树莓派上原生部署 Mihomo 核心，配置 Systemd 开机自启与 TUN 透明代理。</p><div class="card-foot"><span style="color:var(--text-muted);">专业 · 路由器/Linux</span><a href="../router-09-linux-server-mihomo-systemd/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-10-router-device-bypass-acl/index.html">软路由按设备 MAC/IP 控制代理权限：指定设备直连或走专属节点</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">教你如何在 OpenClash、Nikki 与 PassWall 中利用局域网静态 DHCP 绑定、MAC/IP 访问控制列表实现按设备分流或完全直连。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 路由器/Linux</span><a href="../router-10-router-device-bypass-acl/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-01-openwrt-openclash-setup/index.html">OpenWrt 配置 OpenClash 完整入门教程：内核选择、订阅导入与模式设定</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">手把手教你在 OpenWrt 路由器上部署 OpenClash，涵盖 Mihomo 内核下载、机场订阅导入与运行模式设置。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 路由器/Linux</span><a href="../router-01-openwrt-openclash-setup/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">拆解机场节点三段式架构：国内入口、跨境传输与海外落地各起什么作用</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入解析机场节点的国内入口、跨境传输与海外落地三段式链路架构，帮助用户看懂延迟来源、稳定性关键与节点选型逻辑。</p><div class="card-foot"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">电信 CN2 GIA 与 CN2 GT 线路区别详解：去程回程路由与晚高峰表现</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">全面对比中国电信 CN2 GIA 与 CN2 GT 线路在骨干网节点、去程回程路由、国际出口拥塞与晚高峰稳定性上的核心差异。</p><div class="card-foot"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/laddercloud.png" alt="梯子云 Logo" loading="lazy"><div><h3><a href="../../brands/laddercloud/index.html">梯子云 (LadderCloud)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优化中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">优化中转结合专线通道，适合大流量下载与多设备日常共享使用。</p>
+        <div class="card-foot"><strong>¥25 · 125 GB/月</strong><a href="../../brands/laddercloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/dalaocloud.png" alt="大佬云 Logo" loading="lazy"><div><h3><a href="../../brands/dalaocloud/index.html">大佬云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优质骨干中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">18 元起提供 180 GB/月大流量，适合跨境电商、团队办公与高码率视频。</p>
+        <div class="card-foot"><strong>¥18 · 180 GB/月</strong><a href="../../brands/dalaocloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/wavenet.png" alt="浪网 Logo" loading="lazy"><div><h3><a href="../../brands/wavenet/index.html">浪网 (WaveNet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">自研客户端优化线路</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">自研优化线路与高带宽输出，面向高码率 4K 视频与重度网络用户。</p>
+        <div class="card-foot"><strong>¥30 · 150 GB/月</strong><a href="../../brands/wavenet/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

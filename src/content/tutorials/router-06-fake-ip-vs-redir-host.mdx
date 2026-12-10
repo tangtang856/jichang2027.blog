@@ -1,0 +1,51 @@
+---
+title: "OpenClash 的 Fake-IP 模式与 Redir-Host 模式怎么选？原理与排障"
+description: "对比 OpenClash 中 Fake-IP（增强）与 Redir-Host 两种核心运行模式的工作原理、切换配置与常见排障方案。"
+categorySlug: "router"
+categoryLabel: "路由器与软路由教程"
+difficulty: "进阶"
+platform: "路由器/Linux"
+publishedAt: 2026-11-17
+updatedAt: 2026-12-10
+tags: ["软路由", "Fake-IP", "OpenClash"]
+featured: false
+---
+
+在使用 OpenClash 或基于 Mihomo 的透明代理插件时，最让用户困惑的选择题莫过于：**到底应该用 Fake-IP 模式，还是 Redir-Host 模式？** 选错了模式，轻则导致访问海外网站首包卡顿、DNS 污染，重则引起局域网 NAS、PT 下载或公司内网 VPN 异常。本文将拆解两种模式的工作原理，并给出切换配置与排障步骤。
+
+## 准备工作与核心原理对比
+
+在动手切换之前，先理解两者的底层转发差异：
+
+- **Redir-Host 模式**：路由器先向 DNS 服务器查询真实 IP，将真实 IP 返回给终端；终端发起连接后，路由器再根据目标 IP 或嗅探到的 TLS SNI/HTTP Host 进行分流。优点是终端拿到的是真实 IP，内网服务与 P2P 兼容性高；缺点是国内直连/海外代理在 DNS 解析阶段容易多一次查询往返，且需要严格防范 DNS 污染。
+- **Fake-IP（增强）模式**：当终端查询海外或非直连域名时，OpenClash 瞬间返回一个保留段假 IP（如 `198.18.0.1/16`），终端立刻向该假 IP 建连；内核收到流量后反查映射表还原真实域名，并交由远端代理节点去解析和建连。响应速度极快，几乎杜绝本地 DNS 泄漏。
+
+在切换前，请确保你的 OpenClash 已更新至支持 Meta（Mihomo）内核的版本，并已导入稳定的节点配置（可参考[机场品牌](/brands/)选型）。
+
+## 按场景选择与配置步骤
+
+### 场景一：日常家用与流媒体优先（推荐 Fake-IP 增强模式）
+
+1. **开启 Fake-IP 模式**：进入「OpenClash -> 插件设置 -> 模式设置」，在「运行模式」中选择 **Fake-IP（增强）模式**，代理模式选「Rule（规则）」。
+2. **保护特殊域名（Fake-IP-Filter）**：由于部分内网穿透工具、NTP 时间服务器、游戏联机认证或企业客户端依赖真实 IP，必须在「插件设置 -> DNS 设置」中启用 **Fake-IP 过滤（Fake-IP-Filter）**，并在增强模式（地址段保持 `198.18.0.1/16`）下向过滤列表补充以下核心放行项：
+
+| 过滤域名通配符 | 放行目的 |
+| :--- | :--- |
+| `*.lan`、`*.local` | 保障局域网设备与 mDNS 本地发现正常获取真实内网 IP |
+| `time.*.com` | 确保系统 NTP 时间服务器直接返回真实 IP，避免系统时间漂移 |
+| `+.stun.*.*` | 放行游戏联机与语音通话所需的 STUN NAT 穿透检测 |
+| `localhost.ptlogin2.qq.com` | 保证本地 QQ 快捷登录组件正常回环验证 |
+
+3. **开启域名嗅探与规则校验**：在 Meta 设置中开启 `Sniffer` 域名嗅探，防止个别应用直接硬编码 IP 跳过 Fake-IP 映射。
+
+### 场景二：NAS、PT 保种或复杂内网（推荐 Redir-Host 模式）
+
+1. **切换为 Redir-Host**：在「模式设置」中将运行模式切换为 **Redir-Host（兼容）模式**，同时务必在下方勾选 **开启域名嗅探（Sniffer）**。
+2. **配合防污染 DNS**：由于 Redir-Host 需要真实解析结果，进入「DNS 设置」时务必启用「Nameserver-Policy」或「Fallback 分流」，保证海外域名通过 DoH/Proxy 解析，避免返回被污染的 IP。
+3. **保存并重启**：点击「应用配置」后，建议在终端设备执行一次 `ipconfig /flushdns` 或开关飞行模式，清除残留的 `198.18.x.x` 假 IP 缓存。
+
+## 常见问题与避坑提示
+
+- **切换模式后浏览器仍访问失败或报证书错误**：终端电脑或手机浏览器内部仍缓存着旧模式的 `198.18.x.x` Fake-IP（或相反）。重启客户端网卡或清理浏览器 DNS 缓存（如 Chrome 访问 `chrome://net-internals/#dns` 点击 Clear host cache）即可解决。
+- **使用 Fake-IP 时玩联机游戏 NAT 类型变严格或连不上大厅**：部分主机与 PC 游戏对假 IP 敏感，建议将游戏域名加入 `fake-ip-filter`，或者在[游戏机代理](/tutorials/)配置中对该设备改用 Redir-Host 或指定直连/游戏专线。
+- **Redir-Host 下某些小众海外域名依然打不开**：多半是没有启用 `Sniffer` 嗅探，或 DNS 缓存中写入了污染 IP。开启 Meta 内核的 `sniffer` 并在 `fallback` 中使用可靠的加密 DNS 可显著改善。更多原理对比欢迎浏览[文章中心](/blog/)。

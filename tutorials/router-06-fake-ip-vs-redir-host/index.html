@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenClash 的 Fake-IP 模式与 Redir-Host 模式怎么选？原理与排障 - 2027机场节点指南</title>
+  <meta name="description" content="对比 OpenClash 中 Fake-IP（增强）与 Redir-Host 两种核心运行模式的工作原理、切换配置与常见排障方案。">
+  <meta name="keywords" content="路由器与软路由教程,路由器/Linux,软路由,Fake-IP,OpenClash,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/router-06-fake-ip-vs-redir-host/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="OpenClash 的 Fake-IP 模式与 Redir-Host 模式怎么选？原理与排障 - 2027机场节点指南">
+  <meta property="og:description" content="对比 OpenClash 中 Fake-IP（增强）与 Redir-Host 两种核心运行模式的工作原理、切换配置与常见排障方案。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/router-06-fake-ip-vs-redir-host/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=router">路由器与软路由教程</a></li><li><span aria-current="page">OpenClash 的 Fake-IP 模式与 Redir-Host 模式怎么选？原理与排障</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=router" style="font-weight:700;">路由器与软路由教程</a>（第 46 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../router-05-bypass-gateway-setup/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../router-07-router-dns-leak-prevention/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=router">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=router" class="pill" style="margin:0;">分类：路由器与软路由教程</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：路由器/Linux</span>
+          </div>
+          <h1>OpenClash 的 Fake-IP 模式与 Redir-Host 模式怎么选？原理与排障</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">对比 OpenClash 中 Fake-IP（增强）与 Redir-Host 两种核心运行模式的工作原理、切换配置与常见排障方案。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-17 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>在使用 OpenClash 或基于 Mihomo 的透明代理插件时，最让用户困惑的选择题莫过于：<strong>到底应该用 Fake-IP 模式，还是 Redir-Host 模式？</strong> 选错了模式，轻则导致访问海外网站首包卡顿、DNS 污染，重则引起局域网 NAS、PT 下载或公司内网 VPN 异常。本文将拆解两种模式的工作原理，并给出切换配置与排障步骤。</p>
+<h2>准备工作与核心原理对比</h2>
+<p>在动手切换之前，先理解两者的底层转发差异：</p>
+<ul><li><strong>Redir-Host 模式</strong>：路由器先向 DNS 服务器查询真实 IP，将真实 IP 返回给终端；终端发起连接后，路由器再根据目标 IP 或嗅探到的 TLS SNI/HTTP Host 进行分流。优点是终端拿到的是真实 IP，内网服务与 P2P 兼容性高；缺点是国内直连/海外代理在 DNS 解析阶段容易多一次查询往返，且需要严格防范 DNS 污染。</li><li><strong>Fake-IP（增强）模式</strong>：当终端查询海外或非直连域名时，OpenClash 瞬间返回一个保留段假 IP（如 <code>198.18.0.1/16</code>），终端立刻向该假 IP 建连；内核收到流量后反查映射表还原真实域名，并交由远端代理节点去解析和建连。响应速度极快，几乎杜绝本地 DNS 泄漏。</li></ul>
+<p>在切换前，请确保你的 OpenClash 已更新至支持 Meta（Mihomo）内核的版本，并已导入稳定的节点配置（可参考<a href="../../brands/index.html">机场品牌</a>选型）。</p>
+<h2>按场景选择与配置步骤</h2>
+<h3>场景一：日常家用与流媒体优先（推荐 Fake-IP 增强模式）</h3>
+<ol><li><strong>开启 Fake-IP 模式</strong>：进入「OpenClash -&gt; 插件设置 -&gt; 模式设置」，在「运行模式」中选择 <strong>Fake-IP（增强）模式</strong>，代理模式选「Rule（规则）」。</li><li><strong>保护特殊域名（Fake-IP-Filter）</strong>：由于部分内网穿透工具、NTP 时间服务器、游戏联机认证或企业客户端依赖真实 IP，必须在「插件设置 -&gt; DNS 设置」中启用 <strong>Fake-IP 过滤（Fake-IP-Filter）</strong>，并在增强模式（地址段保持 <code>198.18.0.1/16</code>）下向过滤列表补充以下核心放行项：</li></ol>
+<div class="table-wrap"><table><thead><tr><th>过滤域名通配符</th><th>放行目的</th></tr></thead><tbody><tr><td><code>*.lan</code>、<code>*.local</code></td><td>保障局域网设备与 mDNS 本地发现正常获取真实内网 IP</td></tr><tr><td><code>time.*.com</code></td><td>确保系统 NTP 时间服务器直接返回真实 IP，避免系统时间漂移</td></tr><tr><td><code>+.stun.*.*</code></td><td>放行游戏联机与语音通话所需的 STUN NAT 穿透检测</td></tr><tr><td><code>localhost.ptlogin2.qq.com</code></td><td>保证本地 QQ 快捷登录组件正常回环验证</td></tr></tbody></table></div>
+<ol><li><strong>开启域名嗅探与规则校验</strong>：在 Meta 设置中开启 <code>Sniffer</code> 域名嗅探，防止个别应用直接硬编码 IP 跳过 Fake-IP 映射。</li></ol>
+<h3>场景二：NAS、PT 保种或复杂内网（推荐 Redir-Host 模式）</h3>
+<ol><li><strong>切换为 Redir-Host</strong>：在「模式设置」中将运行模式切换为 <strong>Redir-Host（兼容）模式</strong>，同时务必在下方勾选 <strong>开启域名嗅探（Sniffer）</strong>。</li><li><strong>配合防污染 DNS</strong>：由于 Redir-Host 需要真实解析结果，进入「DNS 设置」时务必启用「Nameserver-Policy」或「Fallback 分流」，保证海外域名通过 DoH/Proxy 解析，避免返回被污染的 IP。</li><li><strong>保存并重启</strong>：点击「应用配置」后，建议在终端设备执行一次 <code>ipconfig /flushdns</code> 或开关飞行模式，清除残留的 <code>198.18.x.x</code> 假 IP 缓存。</li></ol>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>切换模式后浏览器仍访问失败或报证书错误</strong>：终端电脑或手机浏览器内部仍缓存着旧模式的 <code>198.18.x.x</code> Fake-IP（或相反）。重启客户端网卡或清理浏览器 DNS 缓存（如 Chrome 访问 <code>chrome://net-internals/#dns</code> 点击 Clear host cache）即可解决。</li><li><strong>使用 Fake-IP 时玩联机游戏 NAT 类型变严格或连不上大厅</strong>：部分主机与 PC 游戏对假 IP 敏感，建议将游戏域名加入 <code>fake-ip-filter</code>，或者在<a href="../../tutorials/index.html">游戏机代理</a>配置中对该设备改用 Redir-Host 或指定直连/游戏专线。</li><li><strong>Redir-Host 下某些小众海外域名依然打不开</strong>：多半是没有启用 <code>Sniffer</code> 嗅探，或 DNS 缓存中写入了污染 IP。开启 Meta 内核的 <code>sniffer</code> 并在 <code>fallback</code> 中使用可靠的加密 DNS 可显著改善。更多原理对比欢迎浏览<a href="../../blog/index.html">文章中心</a>。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../router-05-bypass-gateway-setup/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">家庭旁路由（单臂网关）透明代理拓扑与 DHCP 设置完整指南</span>
+          </a>
+          <a class="prev-next-card is-next" href="../router-07-router-dns-leak-prevention/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">软路由透明代理 DNS 防污染与国内/海外分流解析最佳实践</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=router">查看「路由器与软路由教程」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-01-openwrt-openclash-setup/index.html">OpenWrt 配置 OpenClash 完整入门教程：内核选择、订阅导入与模式设定</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">手把手教你在 OpenWrt 路由器上部署 OpenClash，涵盖 Mihomo 内核下载、机场订阅导入与运行模式设置。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 路由器/Linux</span><a href="../router-01-openwrt-openclash-setup/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-02-openwrt-passwall-guide/index.html">OpenWrt PassWall / PassWall2 安装与分流配置基础教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">详解 OpenWrt 中 PassWall 与 PassWall2 的核心差异、组件安装、节点导入以及国内外智能分流配置步骤。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 路由器/Linux</span><a href="../router-02-openwrt-passwall-guide/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-03-openwrt-nikki-mihomo/index.html">OpenWrt 新一代 Mihomo 插件（Nikki）轻量透明代理配置指南</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">介绍如何在 OpenWrt 23.05/24.10 上安装与配置 Nikki（原 MihomoTProxy），打造基于 nftables 的轻量级透明代理。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 路由器/Linux</span><a href="../router-03-openwrt-nikki-mihomo/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../router-04-openwrt-homeproxy-singbox/index.html">OpenWrt HomeProxy（基于 Sing-box）部署与规则集配置教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">学习如何在官方 OpenWrt 上安装基于 Sing-box 内核的 HomeProxy 插件，并完成 SRS 规则集分流与订阅配置。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 路由器/Linux</span><a href="../router-04-openwrt-homeproxy-singbox/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">拆解机场节点三段式架构：国内入口、跨境传输与海外落地各起什么作用</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入解析机场节点的国内入口、跨境传输与海外落地三段式链路架构，帮助用户看懂延迟来源、稳定性关键与节点选型逻辑。</p><div class="card-foot"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">电信 CN2 GIA 与 CN2 GT 线路区别详解：去程回程路由与晚高峰表现</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">全面对比中国电信 CN2 GIA 与 CN2 GT 线路在骨干网节点、去程回程路由、国际出口拥塞与晚高峰稳定性上的核心差异。</p><div class="card-foot"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/laddercloud.png" alt="梯子云 Logo" loading="lazy"><div><h3><a href="../../brands/laddercloud/index.html">梯子云 (LadderCloud)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优化中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">优化中转结合专线通道，适合大流量下载与多设备日常共享使用。</p>
+        <div class="card-foot"><strong>¥25 · 125 GB/月</strong><a href="../../brands/laddercloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/dalaocloud.png" alt="大佬云 Logo" loading="lazy"><div><h3><a href="../../brands/dalaocloud/index.html">大佬云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优质骨干中转 / 专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">18 元起提供 180 GB/月大流量，适合跨境电商、团队办公与高码率视频。</p>
+        <div class="card-foot"><strong>¥18 · 180 GB/月</strong><a href="../../brands/dalaocloud/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/wavenet.png" alt="浪网 Logo" loading="lazy"><div><h3><a href="../../brands/wavenet/index.html">浪网 (WaveNet)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">自研客户端优化线路</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">自研优化线路与高带宽输出，面向高码率 4K 视频与重度网络用户。</p>
+        <div class="card-foot"><strong>¥30 · 150 GB/月</strong><a href="../../brands/wavenet/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

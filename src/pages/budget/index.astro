@@ -1,0 +1,19 @@
+---
+import TopicPageView from '../../components/TopicPageView.astro';
+---
+
+<TopicPageView
+  topicSlug="budget"
+  title="性价比机场指南：流量倍率、套餐有效期与实际支出 - 2027机场节点指南"
+  h1="性价比机场"
+  description="通过解析流量倍率、套餐有效期与每 GB 实际单价，教你挑选真正划算的性价比机场方案。"
+  canonicalPath="/budget/"
+  intro="性价比机场并不是单纯找“最便宜”的标价，而是结合流量倍率、有效期与本地宽带实测，算出真正能用完的每 GB 实际支出。"
+  highlights={[
+    { title: '核算每 GB 实际支出', body: '对照月度总额与流量配额（如 ¥8/月 200 GB/月 或 ¥7/月 150 GB/月），避免只看低价忽视流量过小。' },
+    { title: '留意高倍率节点', body: '部分线路会按 2x–3x 扣减流量，日常使用建议优先选择 1x 倍率常用节点。' },
+    { title: '月付与备用组合', body: '低价方案非常适合学生党入门，或作为主力专线之外的防断连备用订阅。' },
+  ]}
+  brandSlugs={['breezenet', 'flycat', 'flyv', 'firefly']}
+  relatedTopicHrefs={['/premium/', '/proxy/', '/compare/']}
+/>

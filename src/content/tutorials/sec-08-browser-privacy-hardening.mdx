@@ -1,0 +1,44 @@
+---
+title: "配合代理使用的浏览器隐私加固教程：DoH、指纹防护与 Cookie 隔离"
+description: "挂上代理不代表绝对隐私！浏览器 WebRTC 泄漏真实 IP、指纹追踪和跨站 Cookie 仍可能暴露身份。教你三步完成日常浏览器安全加固。"
+categorySlug: "security"
+categoryLabel: "安全、隐私与订阅管理"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-20
+updatedAt: 2026-12-10
+tags: ["安全与管理", "浏览器隐私", "指纹防护"]
+featured: false
+---
+
+很多人以为只要开启代理、看到 IP 检测网站显示海外地址就万事大吉。实际上，浏览器本身的 WebRTC 接口、本地 DNS 预解析、浏览器指纹以及混用的登录态 Cookie，常常会在后台悄悄暴露你的真实出口信息，或导致海外账号因环境频繁跳变而被风控封号。
+
+## 准备工作
+
+- **推荐浏览器**：Firefox（配合容器扩展）或 Chrome / Brave / Edge 最新正式版，不建议在来路不明的魔改浏览器里登录重要账号。
+- **区分日常环境**：在开始加固前，建议把“国内日常娱乐”和“海外办公/AI 工具”划分到不同的浏览器用户配置文件（Profile）。
+
+## 浏览器隐私加固四步法
+
+1. **开启浏览器安全 DNS（DoH）或交给代理端统一接管**：若代理客户端已开启 `fake-ip` 或本地加密 DNS，建议关闭浏览器的“自动切换 DNS”以避免冲突；若仅用浏览器扩展或局部代理，则在浏览器隐私设置中开启 `DNS-over-HTTPS` 并指定 Cloudflare 或 Google 等加密解析源。
+2. **封堵 WebRTC 真实 IP 泄漏**：WebRTC 音视频通信协议有时会绕过系统代理直接探测网卡内网/公网 IP。在 Firefox 地址栏输入 `about:config`，将 `media.peerconnection.enabled` 设为 `false`（若需网页开会可改用第三方扩展控制仅暴露代理接口）；Chrome/Edge 用户可通过“WebRTC Control”类轻量开源扩展限制非代理路由。
+3. **利用多 Profile 或容器实现 Cookie 隔离**：不要用同一个浏览器窗口一边挂全局代理登敏感工作邮箱，一边顺手刷本地网银或电商平台。在 Chrome/Edge 右上角新建独立 Profile（如 `Work-Proxy`），或在 Firefox 安装官方 `Multi-Account Containers` 扩展隔离不同站点 Cookie。
+4. **控制指纹保护力度，避免误伤风控**：开启“严格反追踪”或第三方 Cookie 拦截，但不要随意把时区、语言伪装得与当前常用节点地区严重矛盾（例如节点在日本却用中文时区加随机 Canvas 噪点），否则更容易触发银行或 AI 服务的风控验证。
+
+以 Firefox 为例，在地址栏输入 `about:config` 进入高级首选项后，可搜索并调整以下三项关键参数：
+
+| 参数名称 | 推荐设置值 | 作用说明与使用建议 |
+| --- | --- | --- |
+| **media.peerconnection.enabled** | `false` | 彻底禁用 WebRTC 通信，防止网页绕过代理探测本地真实 IP |
+| **network.dns.disablePrefetch** | `true` | 关闭浏览器提前预解析功能，减少未经代理或多余的 DNS 探测请求 |
+| **privacy.resistFingerprinting** | `false`（按需开启） | 开启可强力对抗指纹追踪，但可能导致部分网页时区或排版显示异常，日常建议仅在高度敏感的独立 Profile 中开启 |
+
+## 检验加固效果
+
+配置完成后，访问 `browserleaks.com/webrtc` 或 `ipleak.net` 测试：确认页面中不再出现你本地宽带的真实公网 IPv4/IPv6 地址，且 DNS 解析归属地与所选代理节点保持一致（更多协议防泄漏知识见[文章中心](/blog/)）。
+
+## 常见问题与避坑提示
+
+- **关闭 WebRTC 后腾讯会议或 Google Meet 打不开声音画面？** `media.peerconnection.enabled = false` 会彻底关闭网页音视频通话。经常开网页会议的同学，建议保留主 Profile 正常开启 WebRTC，仅在独立隐私 Profile 中禁用。
+- **同时开了代理客户端的 Fake-IP 和浏览器 DoH 导致打不开网页？** 两者同时接管 DNS 容易出现解析环路或规则分流失效。使用 Clash/Mihomo 等本地客户端时，推荐关闭浏览器内置 DoH，把加密 DNS 统一交由客户端处理（参考[教程中心](/tutorials/)）。
+- **指纹插件装得越多越安全吗？** 恰恰相反，安装过多冷门反指纹扩展反而会让你的浏览器特征变得“独一无二”，更容易被追踪识别。保持主流浏览器自带防追踪功能加 Profile 隔离已足够应付绝大多数日常场景。

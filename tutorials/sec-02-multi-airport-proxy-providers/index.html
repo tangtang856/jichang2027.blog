@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用 Proxy-Providers 在本地安全聚合多个机场订阅（无需第三方转换） - 2027机场节点指南</title>
+  <meta name="description" content="不放心把多条机场订阅交给在线转换网站？教你使用 Mihomo 内核的 proxy-providers 在本地安全聚合节点并自动测速。">
+  <meta name="keywords" content="安全、隐私与订阅管理,全平台,安全与管理,Clash配置,订阅聚合,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/sec-02-multi-airport-proxy-providers/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="使用 Proxy-Providers 在本地安全聚合多个机场订阅（无需第三方转换） - 2027机场节点指南">
+  <meta property="og:description" content="不放心把多条机场订阅交给在线转换网站？教你使用 Mihomo 内核的 proxy-providers 在本地安全聚合节点并自动测速。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/sec-02-multi-airport-proxy-providers/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=security">安全、隐私与订阅管理</a></li><li><span aria-current="page">使用 Proxy-Providers 在本地安全聚合多个机场订阅（无需第三方转换）</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=security" style="font-weight:700;">安全、隐私与订阅管理</a>（第 92 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../sec-01-subscription-link-protection/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../sec-03-traffic-monitoring-and-saving/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=security">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=security" class="pill" style="margin:0;">分类：安全、隐私与订阅管理</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：全平台</span>
+          </div>
+          <h1>使用 Proxy-Providers 在本地安全聚合多个机场订阅（无需第三方转换）</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">不放心把多条机场订阅交给在线转换网站？教你使用 Mihomo 内核的 proxy-providers 在本地安全聚合节点并自动测速。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-05 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>手里同时备有主力和备用两条机场线路时，很多人习惯借助公开的“在线订阅转换”合并节点。但第三方后端会直接接触你的明文订阅 Token，存在隐私记录与节点泄漏风险。利用 Mihomo（Clash.Meta）内核原生支持的 <code>proxy-providers</code> 功能，完全可以在本地完成多订阅拉取、过滤与统一分流。</p>
+<h2>准备工作与环境要求</h2>
+<ul><li><strong>客户端版本</strong>：Windows、macOS 或 Android 上需使用基于 Mihomo 内核的客户端（如 Clash Verge Rev、FlClash 或 Mihomo Party），传统旧版 Clash 内核不支持部分过滤语法。</li><li><strong>有效订阅链接</strong>：准备好至少 2 家机场的 Clash/YAML 格式订阅地址（选型搭配可参考<a href="../../compare/index.html">套餐对比</a>与<a href="../../brands/index.html">机场品牌</a>）。</li><li><strong>基础编辑工具</strong>：VS Code 或客户端内置的“覆写/新建本地配置”功能。</li></ul>
+<h2>本地聚合配置步骤</h2>
+<ol><li><strong>创建独立本地配置文件</strong>：在客户端配置页新建一个本地 YAML 文件（例如 <code>local-merge.yaml</code>），不直接依赖单家机场的下发配置，避免远程更新覆盖你的自定义规则。</li><li><strong>编写 <code>proxy-providers</code> 区块</strong>：分别定义主力机场和备用机场的远程拉取源，并设置独立的缓存路径 <code>path</code> 与更新间隔 <code>interval</code>。同时配置 <code>health-check</code> 定期检测节点可用性，若不希望被服务端识别出过多客户端特征，还可以适当拉长更新间隔并关闭不必要的并发探活。</li><li><strong>利用 <code>filter</code> 与策略组管理节点</strong>：在 <code>proxy-groups</code> 中引用多个 provider，并通过正则 <code>filter</code> 过滤掉“剩余流量”“到期时间”“官网通知”等无效提示条目。主力组建议使用 <code>url-test</code> 或 <code>select</code> 手动选优，而把两家机场共同放入 <code>fallback</code> 自动故障转移组，确保主力掉线时无缝切入备用线路。</li><li><strong>添加分流与应用验证</strong>：配置基本分流规则后保存为当前激活文件，在客户端“代理”面板查看两个订阅的节点是否已经分门别类加载完成，并打开连接日志确认没有报错或循环拉取现象。</li></ol>
+<p>在客户端的本地配置文件或“订阅与策略组管理”界面中，可参照下表依次填写主力机场、备用机场以及自动故障转移组的关键参数：</p>
+<div class="table-wrap"><table><thead><tr><th>所属区块</th><th>参数项</th><th>推荐填写内容 / 设置说明</th></tr></thead><tbody><tr><td><strong>订阅提供者（proxy-providers）</strong></td><td><strong>提供者名称</strong></td><td>分别命名为 <code>main-sub</code>（主力）与 <code>backup-sub</code>（备用），拉取类型均设为 <code>http</code></td></tr><tr><td><strong>订阅提供者（proxy-providers）</strong></td><td><strong>远程地址（url）</strong></td><td>填入两家机场各自的 Clash 订阅链接，确保链接彼此独立</td></tr><tr><td><strong>订阅提供者（proxy-providers）</strong></td><td><strong>本地缓存路径（path）</strong></td><td>分别指向不同的本地文件（如主力与备用各自独立的缓存目录文件），避免互相覆盖</td></tr><tr><td><strong>订阅提供者（proxy-providers）</strong></td><td><strong>更新间隔（interval）</strong></td><td>主力建议设为 <code>43200</code> 秒（12 小时），备用设为 <code>86400</code> 秒（24 小时），降低后台请求频率</td></tr><tr><td><strong>订阅提供者（proxy-providers）</strong></td><td><strong>健康检查（health-check）</strong></td><td>开启自动测活，测速地址填 Google 的轻量 <code>generate_204</code> 探活地址，间隔设为 <code>300</code> 至 <code>600</code> 秒</td></tr><tr><td><strong>策略组（proxy-groups）</strong></td><td><strong>故障转移组（Auto-Fallback）</strong></td><td>策略类型选 <strong>故障转移（fallback）</strong>，引用来源勾选上述主力与备用两个提供者，测活间隔同样设为 <code>300</code> 秒</td></tr><tr><td><strong>策略组（proxy-groups）</strong></td><td><strong>节点过滤正则（filter）</strong></td><td>设置排除规则，自动过滤包含“流量”“过期”“官网”“重置”等字样的提示性假节点</td></tr></tbody></table></div>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>机场仅提供通用 Base64 订阅怎么办？</strong> 若订阅链接返回非 Clash YAML 格式，可在 URL 后附加常见参数如 <code>&amp;flag=clash</code> 或 <code>&amp;target=clash</code> 测试；仍不支持时，可自行在本地 Docker 部署开源 <code>subconverter</code> 容器，同样能确保数据不出本机（更多部署思路见<a href="../../tutorials/index.html">教程中心</a>）。</li><li><strong>本地缓存无法更新？</strong> 检查 <code>path</code> 指定的目录是否有写入权限，且不要把多个 provider 指向同一个 <code>path</code> 文件名，否则会发生相互覆盖。</li><li><strong>节点测速频繁导致耗流？</strong> 把 <code>health-check</code> 的 <code>interval</code> 设为 <code>300</code> 到 <code>600</code> 秒即可，测试地址选用轻量级 <code>generate_204</code> 接口，避免使用大体积网页。同时建议在移动网络下适当关闭后台自动更新，进一步减少不必要的流量损耗。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../sec-01-subscription-link-protection/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">机场订阅链接泄漏怎么办？重置 Token、防盗刷与安全保管指南</span>
+          </a>
+          <a class="prev-next-card is-next" href="../sec-03-traffic-monitoring-and-saving/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">监控代理流量消耗与快速定位“偷跑流量”应用的实用方法</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=security">查看「安全、隐私与订阅管理」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../sec-03-traffic-monitoring-and-saving/index.html">监控代理流量消耗与快速定位“偷跑流量”应用的实用方法</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">购买的月付流量总是莫名其妙见底？通过客户端连接监控、规则分组与系统工具，快速揪出后台偷跑代理流量的应用并止损。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 全平台</span><a href="../sec-03-traffic-monitoring-and-saving/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../sec-04-public-wifi-protection-checklist/index.html">酒店与咖啡馆公共 Wi-Fi 安全上网实操清单：全流量加密与 DNS 防护</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">在机场、酒店和咖啡馆连公共 Wi-Fi 容易遭遇中间人嗅探与 DNS 劫持。按照本清单配置全流量代理与加密 DNS，保障外网办公安全。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 全平台</span><a href="../sec-04-public-wifi-protection-checklist/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../sec-05-avoid-phishing-client-downloads/index.html">识别山寨代理客户端下载站：从官方 GitHub Release 校验哈希安全安装</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">搜索引擎排名前列的“中文官网”常暗藏捆绑木马的假客户端。本文教你辨别开源代理客户端真伪，并用命令行校验 SHA256 哈希值。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 全平台</span><a href="../sec-05-avoid-phishing-client-downloads/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../sec-06-monthly-trial-evaluation-sheet/index.html">新购机场 7 天实测评估教程：记录延迟、晚高峰速率与解锁情况</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">买年付套餐前先用 7 天月付试水！教你用标准化表格与测速命令记录早晚高峰丢包、真实带宽及流媒体 AI 解锁，避免买到超售坑货。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 全平台</span><a href="../sec-06-monthly-trial-evaluation-sheet/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">VPN</span><h3 style="font-size:0.96rem;"><a href="../../blog/vpn-01-wireguard-protocol-explained/index.html">WireGuard 协议深度科普：为什么现代商业 VPN 与组网纷纷转向它</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">解析 WireGuard 协议的精简代码架构、现代加密套件、无状态漫游与性能优势，帮助理解其取代 OpenVPN 成为主流 VPN 底层方案的原因。</p><div class="card-foot"><a href="../../blog/vpn-01-wireguard-protocol-explained/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">VPN</span><h3 style="font-size:0.96rem;"><a href="../../blog/vpn-02-openvpn-tcp-vs-udp/index.html">OpenVPN 协议的 TCP 与 UDP 模式差异：兼容性、穿墙能力与速度权衡</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">对比 OpenVPN 在 TCP 443 与 UDP 模式下的传输机制、拥塞控制副作用与防火墙穿透能力，助你根据网络环境精准切换连接方式。</p><div class="card-foot"><a href="../../blog/vpn-02-openvpn-tcp-vs-udp/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/wuyou.png" alt="无忧 Logo" loading="lazy"><div><h3><a href="../../brands/wuyou/index.html">无忧</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">20 元以内可体验 IPLC 专线通道，适合轻中度办公学习与稳定日常访问。</p>
+        <div class="card-foot"><strong>¥19 · 100 GB/月</strong><a href="../../brands/wuyou/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/kuajie.jpg" alt="跨界 Logo" loading="lazy"><div><h3><a href="../../brands/kuajie/index.html">跨界</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">全专线架构</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">全专线架构保障多任务跨设备办公连接，适合跨境电商与轻量团队。</p>
+        <div class="card-foot"><strong>¥20 · 120 GB/月</strong><a href="../../brands/kuajie/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flyv.png" alt="飞V Logo" loading="lazy"><div><h3><a href="../../brands/flyv/index.html">飞V</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">优化线路</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">4.9 元起提供 100 GB/月流量，试错成本极低，适合入门或作为备用订阅。</p>
+        <div class="card-foot"><strong>¥4.9 · 100 GB/月</strong><a href="../../brands/flyv/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

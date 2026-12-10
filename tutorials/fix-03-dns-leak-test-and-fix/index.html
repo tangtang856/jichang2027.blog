@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>如何检测并彻底修复代理环境下的 DNS 泄漏？含 Fake-IP 与 DoH 配置 - 2027机场节点指南</title>
+  <meta name="description" content="访问海外网站仍暴露本地运营商 DNS？教你使用在线工具检测 DNS 泄漏，并在 Clash Meta 内核中配置 Fake-IP 与 DoH 加密解析。">
+  <meta name="keywords" content="网络排障与测速诊断,全平台,网络排障,DNS泄漏,Fake-IP,代理配置教程">
+  <link rel="canonical" href="https://jichang2027.blog/tutorials/fix-03-dns-leak-test-and-fix/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="2027机场节点指南">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="如何检测并彻底修复代理环境下的 DNS 泄漏？含 Fake-IP 与 DoH 配置 - 2027机场节点指南">
+  <meta property="og:description" content="访问海外网站仍暴露本地运营商 DNS？教你使用在线工具检测 DNS 泄漏，并在 Clash Meta 内核中配置 Fake-IP 与 DoH 加密解析。">
+  <meta property="og:url" content="https://jichang2027.blog/tutorials/fix-03-dns-leak-test-and-fix/">
+  <meta property="og:image" content="https://jichang2027.blog/images/bg-starfield-navigator.jpg">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script>try{var t=localStorage.getItem('jichang2027-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+</head>
+<body data-root="../../">
+  <header class="site-header glass-strong">
+    <div class="container header-inner">
+      <a class="site-brand" href="../../index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span>2027机场节点指南</span></a>
+      <nav class="primary-nav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../topics/index.html">专题导航</a><a href="../../brands/index.html">机场品牌</a><a href="../../compare/index.html">套餐对比</a><a href="../../blog/index.html">文章中心</a><a href="../../tutorials/index.html" aria-current="page">教程中心</a><a href="../../search/index.html">站内搜索</a></nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-ghost" type="button" aria-label="切换深浅色主题">🌙 深浅色</button>
+        <button id="mobile-menu-btn" class="btn-ghost mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">菜单</button>
+      </div>
+    </div>
+    <nav id="mobile-nav-panel" class="mobile-nav" aria-label="移动端导航"><ul><li><a href="../../index.html">首页</a></li><li><a href="../../topics/index.html">专题导航</a></li><li><a href="../../brands/index.html">机场品牌</a></li><li><a href="../../compare/index.html">套餐对比</a></li><li><a href="../../blog/index.html">文章中心</a></li><li><a href="../../tutorials/index.html" aria-current="page">教程中心</a></li><li><a href="../../search/index.html">站内搜索</a></li></ul></nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <nav class="breadcrumbs glass-panel" aria-label="面包屑导航"><ol><li><a href="../../index.html">首页</a></li><li><a href="../index.html">教程中心</a></li><li><a href="../index.html?cat=troubleshooting">网络排障与测速诊断</a></li><li><span aria-current="page">如何检测并彻底修复代理环境下的 DNS 泄漏？含 Fake-IP 与 DoH 配置</span></li></ol></nav>
+      
+      <div class="quick-jump-bar glass-panel">
+        <span>当前分类：<a href="../index.html?cat=troubleshooting" style="font-weight:700;">网络排障与测速诊断</a>（第 73 / 100 篇）</span>
+        <div class="quick-jump-links">
+          <a class="btn-ghost" href="../fix-02-connected-but-no-internet/index.html">← 上一篇教程</a>
+          <a class="btn-ghost" href="../fix-04-webrtc-ipv6-leak-fix/index.html" style="border-color:var(--accent);color:var(--accent);">下一篇教程 →</a>
+          <a class="btn-ghost" href="../index.html?cat=troubleshooting">本分类全部教程</a>
+        </div>
+      </div>
+
+      <article class="glass-panel card" style="max-width:900px;margin:0 auto;">
+        <header style="padding-bottom:1rem;border-bottom:1px solid var(--surface-border);">
+          <div class="brand-tags">
+            <a href="../index.html?cat=troubleshooting" class="pill" style="margin:0;">分类：网络排障与测速诊断</a>
+            <span class="tag-chip">难度：进阶</span>
+            <span class="tag-chip">平台：全平台</span>
+          </div>
+          <h1>如何检测并彻底修复代理环境下的 DNS 泄漏？含 Fake-IP 与 DoH 配置</h1>
+          <p style="color:var(--text-sub);margin:0 0 0.5rem;">访问海外网站仍暴露本地运营商 DNS？教你使用在线工具检测 DNS 泄漏，并在 Clash Meta 内核中配置 Fake-IP 与 DoH 加密解析。</p>
+          <div style="font-size:0.78rem;color:var(--text-muted);">发布日期：2026-11-11 · 更新日期：2026-12-10</div>
+        </header>
+        <div class="prose"><p>开启代理后，虽然网页浏览器的出口 IP 显示为海外地区，但许多用户并未意识到自己的域名解析请求（DNS Query）依然通过本地运营商的默认 DNS 服务器发出。这种“DNS 泄漏”不仅会导致域名解析被污染、流媒体与 AI 服务解锁失败，还会暴露你的真实访问记录与所在地信息。</p>
+<h2>检测前提与判断标准</h2>
+<p>在开始检测前，请确保你的代理客户端处于正常连接状态，并暂时关闭浏览器自带的“使用安全 DNS”选项，以免检测结果混杂。准备完成后，打开终端或浏览器进行以下判断：</p>
+<ul><li><strong>正常无泄漏状态</strong>：检测结果中显示的 DNS 服务器 IP 归属地与你当前使用的代理节点地区一致（或为你指定的海外加密 DNS 服务商，如 Cloudflare、Google）。</li><li><strong>存在 DNS 泄漏</strong>：检测列表中出现了中国内地电信、联通、移动等本地运营商 IP，或与你的真实宽带所在地相同的地址。</li></ul>
+<h2>检测与彻底修复 DNS 泄漏步骤</h2>
+<ol><li><strong>使用专业检测站点确认当前状态</strong>：打开浏览器访问 <code>dnsleaktest.com</code> 或 <code>ipleak.net</code>，在测试页面选择“Extended Test（扩展测试）”等待约 10 秒。如果结果中出现了归属地为本地宽带运营商的 DNS 节点，说明浏览器的请求在进入代理隧道前已经先向本地路由发起了明文解析。</li><li><strong>在 Mihomo（Clash Meta）中启用 Fake-IP 模式</strong>：相较于传统的 <code>redir-host</code> 模式，<code>fake-ip</code> 模式会在客户端拦截域名请求并直接返回一个虚拟保留 IP（如 <code>198.18.0.1/16</code>），再将真实域名完整交由远端节点解析，从机制上阻断本地 DNS 泄漏并降低首包延迟。打开客户端“设置 -&gt; DNS 设置”或配置覆写界面，按以下参数对照表逐项填写并保存：</li></ol>
+<div class="table-wrap"><table><thead><tr><th>设置项 / 字段名</th><th>建议填写值</th><th>作用说明</th></tr></thead><tbody><tr><td><strong>开启 DNS（enable）</strong></td><td>开启（<code>true</code>）</td><td>启用内核内置 DNS 接管功能</td></tr><tr><td><strong>监听地址（listen）</strong></td><td><code>0.0.0.0:1053</code></td><td>指定内置 DNS 服务监听端口</td></tr><tr><td><strong>IPv6 解析（ipv6）</strong></td><td>关闭（<code>false</code>）</td><td>防止本地 IPv6 链路绕过引发解析泄漏</td></tr><tr><td><strong>增强模式（enhanced-mode）</strong></td><td><strong>Fake-IP</strong>（<code>fake-ip</code>）</td><td>启用虚拟 IP 映射，避免本地提前解析海外域名</td></tr><tr><td><strong>虚拟地址段（fake-ip-range）</strong></td><td><code>198.18.0.1/16</code></td><td>分配给 Fake-IP 的保留内网网段</td></tr><tr><td><strong>Fake-IP 过滤列表（fake-ip-filter）</strong></td><td>添加局域网后缀（<code>*.lan</code>、<code>*.local</code>）、系统校时域名及 STUN 域名</td><td>让局域网设备与时间同步服务跳过 Fake-IP，返回真实地址</td></tr><tr><td><strong>默认引导 DNS（default-nameserver）</strong></td><td><code>223.5.5.5</code>、<code>119.29.29.29</code></td><td>仅用于解析下方加密 DoH 服务器的域名</td></tr><tr><td><strong>主解析服务器（nameserver）</strong></td><td>阿里 DoH（<code>https://dns.alidns.com/dns-query</code>）、腾讯 DoH（<code>https://doh.pub/dns-query</code>）</td><td>负责国内域名或常规请求的加密解析</td></tr><tr><td><strong>节点域名解析（proxy-server-nameserver）</strong></td><td>阿里 DoH（<code>https://dns.alidns.com/dns-query</code>）</td><td>专门解析机场节点服务器本身的域名，防止死循环</td></tr></tbody></table></div>
+<ol><li><strong>开启规则分流与远端加密解析</strong>：当需要配合特定规则（如 <code>GEOIP</code>）或直连环境使用加密协议时，请确保开启 <code>respect-rules: true</code>（视具体内核版本支持情况），并在 <code>nameserver-policy</code> 中将海外域名分流给海外 DoH 服务器或直接由代理出站解析，同时切记保留 <code>proxy-server-nameserver</code> 使用国内 DoH 来解析机场节点自身的服务器域名，避免陷入解析死循环。</li><li><strong>关闭浏览器内置的安全 DNS 与系统直连回退</strong>：在 Chrome 或 Edge 地址栏输入 <code>chrome://settings/security</code>，找到“使用安全 DNS”选项并将其关闭，防止浏览器绕过系统代理与 TUN 虚拟网卡直接向外部 DoH 发送请求。Windows 用户还应在高级网络适配器设置中，确认当前活跃网卡未单独锁定异常的第三方公共 DNS，让 TUN 模式完整接管 UDP 53 端口流量。</li></ol>
+<h2>常见问题与避坑提示</h2>
+<ul><li><strong>Fake-IP 导致部分国内应用或游戏异常</strong>：某些依赖真实 IP 返回的网银插件、远程桌面或内网服务在 Fake-IP 下可能出现校验异常。解决方法是将对应域名添加到上方的 <code>fake-ip-filter</code> 列表中，使其回退为真实 IP 解析。</li><li><strong>仅靠系统代理无法拦截所有软件的 UDP 53 请求</strong>：部分命令行工具、桌面客户端不遵循 HTTP 系统代理设置，仍会通过系统网卡发送 DNS 查询。对于对隐私要求较高的场景，务必开启客户端的 <strong>TUN 模式</strong>。更多深度协议与客户端调优内容，可继续参考<a href="../../tutorials/index.html">教程中心</a>与<a href="../../blog/index.html">文章中心</a>。</li></ul></div>
+        <nav class="prev-next-nav" aria-label="上下篇教程跳转">
+          <a class="prev-next-card" href="../fix-02-connected-but-no-internet/index.html">
+            <span class="prev-next-label">← 上一篇教程</span>
+            <span class="prev-next-title">节点测速有延迟却打不开网页？系统代理、DNS 与时间同步排障流程</span>
+          </a>
+          <a class="prev-next-card is-next" href="../fix-04-webrtc-ipv6-leak-fix/index.html">
+            <span class="prev-next-label">继续学习下一篇 →</span>
+            <span class="prev-next-title">WebRTC 与 IPv6 真实地址泄漏检测与全平台屏蔽教程</span>
+          </a>
+        </nav>
+      </article>
+
+      <section class="related-section" style="max-width:900px;margin:1.75rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>同分类相关教程</h2><a href="../index.html?cat=troubleshooting">查看「网络排障与测速诊断」全部 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../fix-01-subscription-fetch-failed/index.html">机场订阅链接更新失败怎么办？5 步排查域名、代理循环与客户端 UA</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">订阅拉取报错 Timeout、403 或解析失败？按步骤排查订阅域名被墙、系统代理回环、User-Agent 识别与链接格式错误。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 全平台</span><a href="../fix-01-subscription-fetch-failed/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../fix-02-connected-but-no-internet/index.html">节点测速有延迟却打不开网页？系统代理、DNS 与时间同步排障流程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">客户端显示节点延迟正常却全网断联？系统排查系统代理未接管、TUN 虚拟网卡冲突、本地 DNS 污染与系统时间偏差。</p><div class="card-foot"><span style="color:var(--text-muted);">入门 · 全平台</span><a href="../fix-02-connected-but-no-internet/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../fix-04-webrtc-ipv6-leak-fix/index.html">WebRTC 与 IPv6 真实地址泄漏检测与全平台屏蔽教程</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">即便开启全局代理，WebRTC 与双栈 IPv6 仍可能暴露真实内网或公网 IP。本文提供全平台检测方法与浏览器、系统级屏蔽方案。</p><div class="card-foot"><span style="color:var(--text-muted);">进阶 · 全平台</span><a href="../fix-04-webrtc-ipv6-leak-fix/index.html">查看教程 →</a></div></article><article class="glass-panel card"><h3 style="font-size:0.96rem;"><a href="../fix-05-evening-peak-mtr-diagnosis/index.html">使用 MTR 与 Traceroute 诊断晚高峰丢包：分清是本地宽带还是节点问题</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">每到晚上节点就卡顿断流？学会用 MTR 与 Traceroute 逐跳分析延迟与丢包率，精准区分本地光猫宽带波动与机场跨境线路拥塞。</p><div class="card-foot"><span style="color:var(--text-muted);">专业 · 全平台</span><a href="../fix-05-evening-peak-mtr-diagnosis/index.html">查看教程 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>延伸阅读文章</h2><a href="../../blog/index.html">浏览全部 170 篇文章 →</a></div>
+        <div class="grid-2">
+          <article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">拆解机场节点三段式架构：国内入口、跨境传输与海外落地各起什么作用</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深入解析机场节点的国内入口、跨境传输与海外落地三段式链路架构，帮助用户看懂延迟来源、稳定性关键与节点选型逻辑。</p><div class="card-foot"><a href="../../blog/airport-nodes-01-entry-transit-landing-architecture/index.html">阅读全文 →</a></div></article><article class="glass-panel card"><span class="pill" style="width:fit-content;margin:0;">机场节点</span><h3 style="font-size:0.96rem;"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">电信 CN2 GIA 与 CN2 GT 线路区别详解：去程回程路由与晚高峰表现</a></h3><p style="font-size:0.82rem;color:var(--text-sub);margin:0;">全面对比中国电信 CN2 GIA 与 CN2 GT 线路在骨干网节点、去程回程路由、国际出口拥塞与晚高峰稳定性上的核心差异。</p><div class="card-foot"><a href="../../blog/airport-nodes-02-cn2-gia-vs-gt-explained/index.html">阅读全文 →</a></div></article>
+        </div>
+      </section>
+
+      <section class="related-section" style="max-width:900px;margin:1.5rem auto 0;">
+        <div class="section-bar" style="margin-top:0;"><h2>适用机场品牌参考</h2><a href="../../brands/index.html">查看全部 15 家品牌 →</a></div>
+        <div class="grid-3"><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/flashleap.jpg" alt="闪跃 Logo" loading="lazy"><div><h3><a href="../../brands/flashleap/index.html">闪跃 (FlashLeap)</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IPLC 纯专线</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">主打 IPLC 纯专线低延迟传输，适合外服联机与对晚高峰抖动敏感的用户。</p>
+        <div class="card-foot"><strong>¥24 · 150 GB/月</strong><a href="../../brands/flashleap/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/wuyou.png" alt="无忧 Logo" loading="lazy"><div><h3><a href="../../brands/wuyou/index.html">无忧</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">IPLC</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">20 元以内可体验 IPLC 专线通道，适合轻中度办公学习与稳定日常访问。</p>
+        <div class="card-foot"><strong>¥19 · 100 GB/月</strong><a href="../../brands/wuyou/index.html">查看详情与测速 →</a></div>
+      </article><article class="glass-panel card">
+        <div class="brand-head"><img class="brand-logo brand-logo-sm" src="../../images/logos/globalcloud.png" alt="全球云 Logo" loading="lazy"><div><h3><a href="../../brands/globalcloud/index.html">全球云</a></h3><div style="font-size:0.75rem;color:var(--text-muted);">中转优化</div></div></div>
+        <p style="font-size:0.82rem;color:var(--text-sub);margin:0;">深度优化中转架构搭配 120 GB/月均衡流量，适合日常网页与流媒体观看。</p>
+        <div class="card-foot"><strong>¥20 · 120 GB/月</strong><a href="../../brands/globalcloud/index.html">查看详情与测速 →</a></div>
+      </article></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="assistant-wrap" aria-label="领航员助手">
+    <div id="assistant-panel" class="assistant-panel glass-strong is-hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.5rem;margin-bottom:0.5rem;border-bottom:1px solid var(--surface-border);">
+        <strong>✦ 星港领航员助手</strong>
+        <button id="assistant-close" class="btn-ghost" type="button" style="padding:0.15rem 0.45rem;">收起 ✕</button>
+      </div>
+      <p style="margin:0 0 0.6rem;color:var(--text-sub);font-size:0.8rem;">快捷直达全站核心栏目：</p>
+      <ul class="footer-links" style="font-size:0.8rem;">
+        <li><a href="../../brands/index.html">✦ 浏览 15 家机场品牌档案</a></li>
+        <li><a href="../../compare/index.html">✦ 套餐价格与周期对比</a></li>
+        <li><a href="../../blog/index.html">✦ 文章中心（170 篇指南）</a></li>
+        <li><a href="../../tutorials/index.html">✦ 教程中心（100 篇实操）</a></li>
+      </ul>
+    </div>
+    <button id="assistant-toggle" class="assistant-btn" type="button" aria-expanded="false" aria-controls="assistant-panel">✦ 领航员助手</button>
+  </aside>
+
+  <footer class="site-footer glass-strong">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>2027机场节点指南</h3>
+          <p style="margin:0;color:var(--text-sub);">专注于机场选购、品牌档案、套餐对比与节点及 VPN 基础科普（jichang2027.blog）。</p>
+        </div>
+        <div>
+          <h3>导航栏目</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../topics/index.html">专题导航</a></li>
+            <li><a href="../../brands/index.html">机场品牌</a></li>
+            <li><a href="../../compare/index.html">套餐对比</a></li>
+            <li><a href="../../blog/index.html">文章中心</a></li>
+            <li><a href="../../tutorials/index.html">教程中心</a></li>
+            <li><a href="../../search/index.html">站内搜索</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>核心专题</h3>
+          <ul class="footer-links">
+            <li><a href="../../index.html">机场推荐</a></li><li><a href="../../nodes/index.html">节点推荐</a></li><li><a href="../../proxy/index.html">梯子推荐</a></li><li><a href="../../vpn/index.html">VPN</a></li><li><a href="../../airport-nodes/index.html">机场节点</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>更多专题与声明</h3>
+          <ul class="footer-links">
+            <li><a href="../../premium/index.html">优质机场</a></li><li><a href="../../high-end/index.html">高端机场</a></li><li><a href="../../budget/index.html">性价比机场</a></li><li><a href="../../vpn-recommendation/index.html">VPN推荐</a></li>
+            <li><a href="../../disclosure/index.html">推广声明</a></li>
+            <li><a href="../../sitemap.xml">站点地图</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 2027机场节点指南（jichang2027.blog）</span>
+        <span>本站含部分推广链接，详情请参阅 <a href="../../disclosure/index.html" style="text-decoration:underline;">推广声明页</a>。</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../../js/app.js" defer></script>
+</body>
+</html>

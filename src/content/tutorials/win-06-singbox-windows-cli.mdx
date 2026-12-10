@@ -1,0 +1,45 @@
+---
+title: "Windows 部署 Sing-box 核心与配置 JSON 路由基础教程"
+description: "手把手指导在 Windows 下安装 Sing-box 官方命令行内核，编写标准 config.json 入站出站与路由分流规则，并注册为后台运行。"
+categorySlug: "windows"
+categoryLabel: "Windows 客户端教程"
+difficulty: "专业"
+platform: "Windows"
+publishedAt: 2026-11-16
+updatedAt: 2026-12-10
+tags: ["Windows", "Sing-box", "JSON 路由"]
+featured: false
+---
+
+对于追求极致低内存占用、无多余图形界面开销，或需要高度定制分流逻辑的资深用户来说，直接在 Windows 上部署 **Sing-box** 原生命令行核心是比套壳客户端更可控的方案。Sing-box 采用高度模块化的 `config.json` 配置架构，将入站（Inbounds）、出站（Outbounds）、DNS 与路由（Route）清晰解耦，配合二进制 `.srs` 规则集能以极低的资源消耗稳定运行。
+
+## 准备工作与前置条件
+
+在手动部署 Sing-box 核心前，请准备以下环境与信息：
+
+1. **下载官方二进制包**：前往 Sing-box 官方仓库获取 Windows 版本压缩包（常见桌面 CPU 选择 `windows-amd64.zip`），将其中的 `sing-box.exe` 解压至固定目录，例如 `C:\Proxy\sing-box\`。
+2. **明确节点信息**：准备好你的服务器协议参数（如 VLESS、Hysteria2 或 Shadowsocks 的地址、端口、UUID/密码与传输安全参数），可参考[文章中心](/blog/)了解不同协议在 Sing-box 中的差异。
+3. **配置编辑器**：建议使用 VS Code 或 Notepad++ 编写 JSON 文件，开启语法高亮与括号校验可大幅减少格式错误。
+
+## 部署与 JSON 路由配置步骤
+
+1. **配置环境变量（可选但推荐）**：在 Windows“编辑系统环境变量”中将 `C:\Proxy\sing-box` 添加到用户变量 `Path` 中。完成后重开终端执行 `sing-box version`，若能正确输出版本号说明核心安装就绪。
+2. **编写基础 `config.json` 配置文件**：在同目录下新建 `config.json`（也可先从订阅面板导出 Sing-box 模板后再做调整），对照下表依次配置日志、DNS、入站、出站与路由五大核心模块（记得将 `proxy-out` 替换为你的真实节点参数）：
+
+| 配置模块 | 关键参数与推荐设置 | 作用说明 |
+| :--- | :--- | :--- |
+| **日志（log）** | 日志级别（`level`）设为 `info` | 输出基础连接与分流记录，方便排查连通问题 |
+| **DNS 模块（dns）** | 配置远程 `dns-remote`（如 `https://dns.google/dns-query` 经 `proxy-out`）与本地 `dns-local`（如 `223.5.5.5` 经 `direct-out`），规则将 `geosite-cn` 指向 `dns-local` | 实现国内外域名解析分流，防止本地 DNS 污染或泄漏 |
+| **入站（inbounds）** | 类型选 `mixed`，标签 `mixed-in`，监听 `127.0.0.1` 的 `7890` 端口 | 在本机同时提供 HTTP 与 SOCKS5 混合代理入口 |
+| **出站（outbounds）** | 至少包含直连 `direct-out`（类型 `direct`）和代理节点 `proxy-out`（填入服务器 IP、端口、协议类型与认证密钥） | 区分本地直连流量与走代理节点的流量出口 |
+| **路由（route）** | 加载远程二进制规则集 `geosite-cn`（`.srs` 格式，通过 `proxy-out` 下载）；规则中依次配置 `dns` 协议执行 `hijack-dns` 动作、`ip_is_private` 走直连、`geosite-cn` 走直连；`final` 设为 `proxy-out`，并开启 `auto_detect_interface` | 实现内网与国内站点直连、其余海外请求自动走节点 |
+
+3. **校验语法并启动核心**：在命令行中进入配置目录，先执行 `sing-box check -c config.json` 检查结构与字段合法性。无报错后再运行 `sing-box run -c config.json`。此时可在 Windows 系统代理设置中指向 `127.0.0.1:7890`，即可完成接管。
+4. **后台静默运行**：日常长期使用时，不建议一直保留黑框终端窗口。可通过 Windows 任务计划程序创建一个登录触发任务执行上述命令，或借助开源服务管理工具 NSSM 将 `sing-box.exe` 注册为系统后台服务。
+
+## 常见问题与避坑提示
+
+- **JSON 格式校验失败**：JSON 严格禁止在最后一个键值对末尾添加多余逗号，也不支持 `//` 注释，校验前务必用编辑器排查红线提示。
+- **版本迭代导致的字段变更**：Sing-box 1.11 及后续新版本逐步推进新的 `route.rules` Action 动作机制（如 `hijack-dns`、`sniff`），若直接照搬早年的旧版博客配置可能会提示字段已弃用（deprecated），建议以当前内核版本的官方手册为准。
+- **使用 TUN 入站无法创建网卡**：如果你将 `inbounds` 改为 `"type": "tun"`，在 Windows 上运行 `sing-box.exe` 的终端或后台服务必须具备管理员权限，且目录下建议备有 `wintun.dll`。
+- **不愿手写 JSON 的替代方案**：如果只希望快速使用 Sing-box 内核而不想手动维护大量规则，可先回到[教程中心](/tutorials/)选用 GUI 客户端（如 v2rayN 搭配 Sing-box 核心）。

@@ -1,0 +1,47 @@
+---
+import { CORE_TOPICS, MAIN_NAV, SITE } from '../config/site';
+---
+
+<footer class="glass-strong border-t mt-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+      <div>
+        <h2 class="font-bold text-base text-main mb-2">{SITE.name}</h2>
+        <p class="text-xs text-sub leading-relaxed">{SITE.description}</p>
+        <p class="text-xs text-muted mt-2">域名：{SITE.domain}</p>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-main mb-2">导航栏目</h3>
+        <ul class="grid gap-1.5 text-xs text-sub">
+          {MAIN_NAV.map((item) => (
+            <li><a href={item.href} class="hover:text-sky-500">{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-main mb-2">核心专题</h3>
+        <ul class="grid grid-cols-2 gap-1.5 text-xs text-sub">
+          {CORE_TOPICS.map((t) => (
+            <li><a href={t.href} class="hover:text-sky-500">{t.keyword}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-main mb-2">站点说明</h3>
+        <ul class="grid gap-1.5 text-xs text-sub">
+          <li><a href="/disclosure/" class="hover:text-sky-500">推广声明</a></li>
+          <li><a href="/sitemap-index.xml" class="hover:text-sky-500">站点地图 (Sitemap)</a></li>
+          <li><a href="/robots.txt" class="hover:text-sky-500">robots.txt</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-8 pt-4 border-t border-sky-300/25 flex flex-wrap justify-between gap-2 text-xs text-muted">
+      <span>© {new Date().getFullYear()} {SITE.name} ({SITE.domain})</span>
+      <span>本站含部分推广链接，详情请参阅 <a href="/disclosure/" class="underline">推广声明页</a>。</span>
+    </div>
+  </div>
+</footer>

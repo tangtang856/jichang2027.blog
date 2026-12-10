@@ -1,0 +1,53 @@
+---
+title: "Windows WSL2 共享宿主机代理教程：Mirrored 网络模式与环境变量配置"
+description: "讲解 Windows 11/10 下 WSL2 访问宿主机代理的两种方案：Mirrored 镜像网络模式一键互通，以及传统 NAT 模式获取宿主机 IP 配置环境变量。"
+categorySlug: "windows"
+categoryLabel: "Windows 客户端教程"
+difficulty: "进阶"
+platform: "Windows"
+publishedAt: 2026-11-18
+updatedAt: 2026-12-10
+tags: ["Windows", "WSL2", "Mirrored 模式"]
+featured: false
+---
+
+在 Windows 上使用 **WSL2（Windows Subsystem for Linux 2）** 进行开发时，很多同学会发现一个头疼的问题：明明电脑上的代理客户端已经开启，但在 Ubuntu 子系统里执行 `apt update`、`git clone` 或拉取 Docker 镜像时依然极慢甚至超时。这是因为 WSL2 默认运行在独立的 NAT 虚拟子网中，子系统里的 `127.0.0.1` 指向的是 Linux 自身，而非 Windows 宿主机。
+
+## 准备工作与前置条件
+
+在配置 WSL2 共享代理前，请确认以下条件：
+
+1. **区分系统版本**：Windows 11 22H2 及以上版本（且 WSL 更新至较新版本）支持微软官方的 **Mirrored（镜像网络模式）**，配置最省心；Windows 10 用户则需使用传统的 NAT 宿主机 IP 方案。
+2. **宿主机客户端运行正常**：确保 Clash Verge Rev、v2rayN 或 FlClash 等客户端已在 Windows 上稳定连接节点，并记下代理端口（以 `7890` 为例）。
+3. **核对发行版状态**：打开 PowerShell 执行 `wsl --version`，确认当前安装的是现代架构的 WSL（Microsoft Store 版更佳）。
+
+## 两种网络模式的配置步骤
+
+### 方案一：Windows 11 开启 Mirrored 镜像网络（推荐）
+
+1. **编辑 `.wslconfig` 配置文件**：在 Windows 资源管理器地址栏输入 `%UserProfile%` 打开用户主目录，新建或编辑名为 `.wslconfig` 的纯文本文件（注意不要带 `.txt` 后缀），按以下段落与键值填写并保存：
+
+| 所属分组 | 配置项与赋值 | 作用说明 |
+| :--- | :--- | :--- |
+| `[wsl2]` | `networkingMode=mirrored` | 启用镜像网络模式，使 WSL2 与宿主机共享同一网络栈 |
+| `[wsl2]` | `dnsTunneling=true` | 启用 DNS 隧道，将子系统的域名解析统一交由 Windows 处理 |
+| `[wsl2]` | `autoProxy=true` | 自动将 Windows 系统代理同步注入 WSL2 环境变量 |
+| `[experimental]` | `hostAddressLoopback=true` | 允许子系统通过宿主机回环地址互通本地服务 |
+
+2. **彻底重启 WSL 实例**：在 PowerShell 中执行 `wsl --shutdown` 完全关闭子系统，等待数秒后重新打开你的 Linux 终端。此时开启 `autoProxy=true` 后，WSL2 会自动继承 Windows 系统代理的环境变量；在子系统中直接访问 `127.0.0.1:7890` 也能直通宿主机，无需在客户端开启局域网共享。
+
+### 方案二：传统 NAT 模式动态获取宿主机 IP（Win10 / 旧版适用）
+
+1. **开启客户端 Allow LAN**：如果无法使用镜像模式，首先必须在 Windows 代理客户端中开启 **允许局域网连接（Allow LAN）**，并允许代理程序通过 Windows 防火墙的“专用/公用”入站检查。
+2. **在 `~/.bashrc` 配置动态宿主机代理**：由于 NAT 模式下宿主机的虚拟网卡 IP 每次重启都可能变化，可在 WSL2 终端中查看默认网关 IP（在 `/etc/resolv.conf` 或通过 `ip route show` 的 `default` 行获取，例如 `172.24.16.1`）。建议用编辑器打开 `~/.bashrc`（或 `~/.zshrc`），在文件末尾按以下逻辑添加变量与快捷别名：
+   - **提取宿主机 IP**：通过默认路由命令自动提取第三列网关地址并存入 `HOST_IP` 变量，避免每次手动查询。
+   - **设置一键开启别名 `setproxy`**：同时导出 `ALL_PROXY`、`HTTP_PROXY` 和 `HTTPS_PROXY`，值均指向 `http://${HOST_IP}:7890`（请替换为你的实际端口）。
+   - **设置一键关闭别名 `unsetproxy`**：用于取消上述三个环境变量，方便在需要直连内网或排查问题时随时恢复。
+
+3. **生效并测试连通性**：执行 `source ~/.bashrc` 并运行 `setproxy`，随后使用 `curl -I https://www.google.com` 测试，若返回 `HTTP/1.1 200 OK` 或 `301/302` 状态码即代表代理打通成功。
+
+## 常见问题与避坑提示
+
+- **NAT 模式下请求一直卡死无响应**：90% 的情况是 Windows Defender 防火墙拦截了来自 WSL 虚拟网卡（vEthernet WSL）的入站流量。可直接在防火墙高级设置中放行对应代理端口，或在 Windows 宿主机优先使用开启了 TUN 模式的客户端。
+- **`autoProxy=true` 后某些工具仍直连**：`autoProxy` 主要同步 Windows 的“系统代理”设置；如果你在 Windows 上只开了 TUN 模式而关闭了系统代理，WSL2 中就不会自动注入 `HTTP_PROXY` 变量，此时在 Mirrored 模式下依然可以手动在 Linux 里指定 `export HTTPS_PROXY=http://127.0.0.1:7890`。
+- **注意 Docker 与本地回环冲突**：部分早期 WSL2 开发环境在开启 Mirrored 模式后，若涉及特定容器端口映射需留意 `hostAddressLoopback` 权限设置；遇到兼容问题时随时删除 `.wslconfig` 并 `wsl --shutdown` 即可还原。更多客户端优化技巧可查看[教程中心](/tutorials/)。

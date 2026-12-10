@@ -1,0 +1,44 @@
+---
+title: "客户端 uTLS 指纹伪装（chrome/safari/firefox/randomized）配置指南"
+description: "深入解析 uTLS 指纹伪装技术原理，手把手教您在 Mihomo 与 sing-box 客户端中正确配置 chrome、safari、firefox 及 randomized 指纹参数。"
+categorySlug: "protocols"
+categoryLabel: "协议原理与客户端调优"
+difficulty: "进阶"
+platform: "全平台"
+publishedAt: 2026-11-08
+updatedAt: 2026-12-10
+tags: ["代理协议", "uTLS", "TLS指纹"]
+featured: false
+---
+
+随着深度包检测（DPI）技术的演进，单纯拥有合法的 TLS 1.3 加密隧道已不足以完全规避特征识别。由 Go 语言编写的代理内核（如早期 Clash、Xray）发出的 TLS `ClientHello` 报文在加密套件顺序、扩展字段排列上与主流浏览器存在明显差异。启用 uTLS 指纹伪装，可以让代理握手流量高度模拟真实浏览器，是提升节点长期存活率的重要手段。
+
+## 前置条件与适用协议范围
+
+在配置 uTLS 指纹前，请确认当前使用场景是否匹配：
+
+1. **适用协议**：所有基于标准 TLS 或 Reality 传输的节点，包括 `VLESS + Reality`、`Trojan`、`VMess + TLS/WS`、`AnyTLS` 等。Shadowsocks 协议不使用 TLS 握手，无需设置该字段。
+2. **客户端支持**：需使用基于 Mihomo（Clash Meta）、sing-box 或 Xray-core 的现代客户端；如需排查内核版本是否兼容，可前往[教程中心](/tutorials/)核对。
+
+## 主流指纹选项对比与客户端配置步骤
+
+在客户端的节点高级设置或 TLS 选项中，常见的 uTLS 指纹选项包括 `chrome`、`safari`、`firefox`、`ios`、`android` 以及 `randomized`。无论您使用的是 Mihomo 还是 sing-box 客户端，都可以直接按照下表位置开启并填写：
+
+| 客户端内核 | 界面设置入口与对应字段 | 推荐操作 |
+| :--- | :--- | :--- |
+| **Mihomo（Clash Meta）** | 在节点属性或覆写设置中找到 **Client Fingerprint（客户端指纹）** | 下拉选择或填写 `chrome`、`safari` 等 |
+| **sing-box / Hiddify / Nekoray** | 在出站节点的 **TLS 设置** 下开启 **uTLS 开关**，并设置 **Fingerprint（指纹）** | 启用 uTLS 并选定 `chrome` 等主流指纹 |
+
+1. **桌面端日常首选 `chrome` 或 `edge`**：Chrome 在全球网页流量中占比最高，将其作为默认伪装指纹最不容易在普通 HTTPS 流量海洋中显得突兀，与绝大多数 Nginx、Cloudflare CDN 及 Reality 站点兼容性也最好。
+2. **苹果生态与移动端可选 `safari` / `ios`**：在 iPhone、iPad 或 macOS 上运行时，将指纹设为 `safari` 或 `ios` 能与设备实际发起的原生网络请求特征保持高度一致。
+3. **谨慎使用 `randomized`**：`randomized` 会在每次握手时随机组合 TLS 扩展顺序。虽然规避了单一静态指纹，但随机拼接出的组合往往**不符合任何一款现实浏览器的真实特征**，在部分严格风控的 CDN 或防火墙规则下反而容易被标记为异常流量。
+
+## 结合全局覆写批量注入指纹
+
+如果您的[机场品牌](/brands/)订阅下发时未自带 `client-fingerprint` 字段，手动逐条修改几十个节点并不现实。建议在 Clash Verge Rev 或 Mihomo Party 中使用 `Script` 或 `Parsers` 覆写脚本，为所有含 TLS 的节点批量注入 `client-fingerprint: chrome`；相关技术细节也可延伸阅读[文章中心](/blog/)的隐私安全专题。
+
+## 常见问题与避坑提示
+
+- **开启指纹后部分旧 CDN 节点握手失败**：极少数自建老旧反代或非标准 TLS 中转机对某些新版 Chrome 的后量子密钥交换扩展（如 X25519MLKEM768）兼容不佳，此时可临时将指纹切换为 `firefox` 或 `safari` 测试连通性。
+- **VLESS + Reality 必须配置非空指纹**：Reality 协议服务端强依赖 uTLS 模拟真实浏览器握手行为，一旦客户端遗漏该参数，极易引发握手超时或连接被直接重置。
+- **盲目追求新版本指纹号**：不同内核内置的 uTLS 库更新节奏不同，无需手动硬编码具体版本号（如 `chrome_120`），直接填写通用别名 `chrome` 由内核自动匹配最新稳定模板即可。

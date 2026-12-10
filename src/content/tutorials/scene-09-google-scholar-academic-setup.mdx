@@ -1,0 +1,43 @@
+---
+title: "科研人员学术检索代理配置：Google Scholar、Zotero 与文献下载分流"
+description: "面向高校与科研工作者，介绍如何配置 Google Scholar 防验证访问、Zotero 文献元数据抓取代理及高校知网等国内库直连分流方案。"
+categorySlug: "scenarios"
+categoryLabel: "AI工具、流媒体与跨境实操"
+difficulty: "入门"
+platform: "全平台"
+publishedAt: 2026-11-21
+updatedAt: 2026-12-10
+tags: ["场景实操", "学术科研", "Zotero"]
+featured: false
+---
+
+科研人员在检索文献时经常面临两难困境：开启全局代理后，Google Scholar 和 IEEE、Springer 可以正常访问，但中国知网（CNKI）、万方以及学校图书馆的校内资源却提示非授权 IP 无法下载；而切回直连后，Zotero 插件抓取英文文献 PDF 又立刻超时。通过精准的分流规则与客户端代理配合，即可实现国内外学术库无缝并发使用。
+
+## 前置准备与学术防验证原则
+
+Google Scholar 对高频请求极其敏感，如果使用的节点同时被大量用户共享，极易弹出无穷无尽的 reCAPTCHA 验证码甚至返回 429 限流错误。科研场景下优先推荐挑选人少、稳定性高的节点，具体可参考[机场品牌](/brands/)与[套餐对比](/compare/)，同时避开频繁切换出口 IP 的自动测速分组。
+
+## 分步配置：学术库分流与 Zotero 联网
+
+1. **配置海外学术与国内文献库双分流规则**
+   在 Clash / Mihomo 等客户端的“规则管理”中，按“国内校内资源优先直连、海外检索走固定学术节点”的原则添加域名后缀规则：
+
+   | 分流类别 | 匹配域名后缀 | 目标策略 | 用途说明 |
+   | --- | --- | --- | --- |
+   | 国内学术与高校域名 | `cnki.net`、`wanfangdata.com.cn`、`edu.cn` | **DIRECT（直连）** | 保留校内认证 IP，正常访问与下载知网、万方文献 |
+   | 海外检索与出版商 | `scholar.google.com`、`sciencedirect.com`、`springer.com`、`ieee.org`、`arxiv.org`、`zotero.org` | **Academic-Proxy** | 走固定且低并发的学术策略组，减少验证码与下载超时 |
+
+2. **配置 Zotero 桌面端同步与 PDF 自动抓取代理**
+   Zotero 桌面端默认跟随系统代理，但若在实验室或复杂内网环境下无法自动识别，可手动显式指定代理参数：
+   - 打开 Zotero，依次进入 `编辑（Edit） -> 设置（Settings） -> 高级（Advanced） -> 设置编辑器（Config Editor）`。
+   - 确认风险提示后，在搜索框输入 `network.proxy.type`：将其设为 `1`（手动配置代理）或 `5`（使用系统代理）。
+   - 若设为手动代理，接着填入 `network.proxy.http` 为 `127.0.0.1`、`network.proxy.http_port` 为 `7890`，并开启 `network.proxy.share_proxy_settings` 为 `true`，使 HTTPS 与 SOCKS 共用设置。
+
+3. **解决学校 VPN 与代理软件的路由冲突**
+   许多同学需要同时通过学校 SSL VPN 访问图书馆购买的海外数据库（如 Web of Science）。如果此时再打开代理客户端的 TUN 模式，两套虚拟网卡会发生路由抢占。正确做法是：**关闭代理客户端的 TUN 模式**，仅保留 **系统代理（HTTP/SOCKS）**，或者用浏览器插件（如 Proxy SwitchyOmega）将学校 VPN 域名与校内买断数据库切为直连，其余检索流量走本地代理端口。
+
+## 常见问题与避坑提示
+
+- **为什么打开 Google Scholar 总是弹人机验证？** 说明当前节点 IP 已被风控标记。尝试切换到冷门地区节点（如新加坡、日本或欧洲节点），并适当降低插件自动批量抓取文献的并发频率。
+- **使用高校校园网认证后无法打开代理：** 部分校园网需先通过 Web 页面认证，建议将校园网认证域名（通常为 `*.edu.cn` 或网关 IP）加入代理客户端的 `Bypass`（绕过列表），更多客户端排错方法可查阅[教程中心](/tutorials/)与[文章中心](/blog/)。
+- **Zotero 云端同步附件失败：** Zotero 自带存储及第三方 WebDAV（如坚果云）若属国内服务，需将其域名设为 `DIRECT`，否则上传速度会受限于代理带宽。

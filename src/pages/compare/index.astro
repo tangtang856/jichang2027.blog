@@ -1,0 +1,116 @@
+---
+import BrandLogo from '../../components/BrandLogo.astro';
+import { BRANDS } from '../../data/brands';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const breadcrumbs = [{ label: '首页', href: '/' }, { label: '套餐对比' }];
+const cycles = ['全部', '月付', '季付', '年付', '一次性'];
+---
+
+<BaseLayout
+  title="套餐对比：按品牌与付款周期筛选机场资费与流量 - 2027机场节点指南"
+  description="在同一张横向对比表中筛选 15 家机场品牌的月付、季付、年付及一次性流量包价格、流量额度与线路架构。"
+  canonicalPath="/compare/"
+  breadcrumbs={breadcrumbs}
+>
+  <header class="glass-panel rounded-2xl p-6 sm:p-8 mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-main mb-2">机场套餐对比</h1>
+    <p class="text-sm sm:text-base text-sub mb-4">
+      数据与 <a href="/brands/" class="underline font-semibold">机场品牌档案</a> 同步。支持按品牌和付款周期即时筛选，手机端可横向滑动表格。
+    </p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label for="filter-brand" class="block text-xs font-semibold text-sub mb-1">按品牌筛选</label>
+        <select id="filter-brand" class="w-full px-3 py-2 rounded-xl glass-strong text-sm text-main">
+          <option value="ALL">全部品牌（{BRANDS.length} 家）</option>
+          {BRANDS.map((b) => (
+            <option value={b.slug}>{b.name}{b.englishName ? ` (${b.englishName})` : ''}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label for="filter-cycle" class="block text-xs font-semibold text-sub mb-1">按付款周期筛选</label>
+        <select id="filter-cycle" class="w-full px-3 py-2 rounded-xl glass-strong text-sm text-main">
+          {cycles.map((c) => (
+            <option value={c === '全部' ? 'ALL' : c}>{c}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <section class="glass-panel rounded-2xl p-4 sm:p-6">
+    <p id="compare-count" class="text-xs text-muted mb-3"></p>
+    <div class="overflow-x-auto rounded-xl border border-sky-300/30">
+      <table class="w-full text-left text-sm border-collapse min-w-[760px]">
+        <thead class="bg-sky-500/10 text-main">
+          <tr>
+            <th class="p-3 font-semibold">品牌</th>
+            <th class="p-3 font-semibold">套餐名称</th>
+            <th class="p-3 font-semibold">付款周期</th>
+            <th class="p-3 font-semibold">周期总额</th>
+            <th class="p-3 font-semibold">流量额度</th>
+            <th class="p-3 font-semibold">线路</th>
+            <th class="p-3 font-semibold">操作</th>
+          </tr>
+        </thead>
+        <tbody id="compare-tbody" class="divide-y divide-sky-300/20 text-sub">
+          {BRANDS.flatMap((b) =>
+            b.plans.map((p) => (
+              <tr data-brand={b.slug} data-cycle={p.billingCycle}>
+                <td class="p-3">
+                  <div class="flex items-center gap-2.5">
+                    <BrandLogo name={b.name} initial={b.initial} logoUrl={b.logoUrl} size="sm" />
+                    <a href={`/brands/${b.slug}/`} class="font-semibold text-main hover:text-sky-600 dark:hover:text-sky-300 whitespace-nowrap">
+                      {b.name}
+                    </a>
+                  </div>
+                </td>
+                <td class="p-3 whitespace-nowrap">{p.planName}</td>
+                <td class="p-3 whitespace-nowrap">{p.billingCycle}</td>
+                <td class="p-3 font-semibold text-sky-700 dark:text-sky-300 whitespace-nowrap">{p.priceRmb}</td>
+                <td class="p-3 whitespace-nowrap">{p.trafficDisplay}</td>
+                <td class="p-3 whitespace-nowrap">{p.line}</td>
+                <td class="p-3 whitespace-nowrap">
+                  <a href={b.affUrl} target="_blank" rel="sponsored nofollow" class="text-xs font-semibold underline text-sky-700 dark:text-sky-300">
+                    推广链接
+                  </a>
+                </td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var brandSel = document.getElementById('filter-brand');
+      var cycleSel = document.getElementById('filter-cycle');
+      var tbody = document.getElementById('compare-tbody');
+      var countEl = document.getElementById('compare-count');
+      if (!brandSel || !cycleSel || !tbody || !countEl) return;
+
+      function applyFilter() {
+        var bVal = brandSel.value;
+        var cVal = cycleSel.value;
+        var rows = tbody.querySelectorAll('tr');
+        var visible = 0;
+        rows.forEach(function (tr) {
+          var matchB = bVal === 'ALL' || tr.getAttribute('data-brand') === bVal;
+          var matchC = cVal === 'ALL' || tr.getAttribute('data-cycle') === cVal;
+          var show = matchB && matchC;
+          tr.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        countEl.textContent = '当前显示 ' + visible + ' 条套餐记录';
+      }
+
+      brandSel.addEventListener('change', applyFilter);
+      cycleSel.addEventListener('change', applyFilter);
+      applyFilter();
+    })();
+  </script>
+</BaseLayout>

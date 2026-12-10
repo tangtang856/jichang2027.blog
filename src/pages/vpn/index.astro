@@ -1,0 +1,19 @@
+---
+import TopicPageView from '../../components/TopicPageView.astro';
+---
+
+<TopicPageView
+  topicSlug="vpn"
+  title="VPN 基础科普：加密隧道、系统路由与隐私边界 - 2027机场节点指南"
+  h1="VPN"
+  description="深入浅出解释 VPN 隧道加密原理、系统路由与分流差异，以及使用加密通道时应了解的隐私边界。"
+  canonicalPath="/vpn/"
+  intro="VPN（虚拟专用网络）通过加密隧道保护设备与网关之间的数据传输。理解隧道、路由与隐私边界，有助于正确配置工具并规避误区。"
+  highlights={[
+    { title: '加密隧道机制', body: '在公网或不可信 Wi-Fi 环境下对数据包进行加密封装，防止链路中间窃听与篡改。' },
+    { title: '系统路由与分流', body: '全局模式会接管全部流量；分流模式则通过规则表让本地应用直连、海外请求走隧道。' },
+    { title: '隐私边界认知', body: '传输加密不等于账号匿名，浏览器指纹、WebRTC 与登录态仍需配合基础安全习惯防护。' },
+  ]}
+  brandSlugs={['invisible', 'wuyou', 'kuajie']}
+  relatedTopicHrefs={['/vpn-recommendation/', '/proxy/', '/airport-nodes/']}
+/>
